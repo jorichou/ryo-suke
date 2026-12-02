@@ -4,6 +4,12 @@ import Tag from "../components/Tag.astro";
 import TableOfContents from "../components/TableOfContents.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 const { frontmatter, headings } = Astro.props;
+
+function slideViewerUrl(url: string) {
+    return /^\/(?!\/)[^?#]+\.(pdf|pptx)(?:[?#]|$)/i.test(url)
+        ? `/slides/?src=${encodeURIComponent(url)}`
+        : undefined;
+}
 ---
 
 <BaseLayout pageTitle={frontmatter.title} description={frontmatter.description} ogType="article" ogImage={frontmatter.image}>
@@ -38,13 +44,20 @@ const { frontmatter, headings } = Astro.props;
                                             frontmatter.source.url.map((u: string, idx: number) => {
                                                 const labelArr = frontmatter.source.label;
                                                 const label = Array.isArray(labelArr) ? labelArr[idx] ?? u : frontmatter.source.label ?? u;
+                                                const viewer = slideViewerUrl(u);
                                                 return u && u !== "---" ? (
-                                                    <li><a href={u} target="_blank" rel="noopener noreferrer">{label}</a></li>
+                                                    <li>
+                                                        <a href={u} target="_blank" rel="noopener noreferrer">{label}</a>
+                                                        {viewer && <> · <a href={viewer} aria-label={`${label}をスライドで見る`}>スライドで見る</a></>}
+                                                    </li>
                                                 ) : null;
                                             })
                                         ) : (
                                             (frontmatter.source.url && frontmatter.source.url !== "---") ? (
-                                                <li><a href={frontmatter.source.url} target="_blank" rel="noopener noreferrer">{frontmatter.source.label ?? frontmatter.source.url}</a></li>
+                                                <li>
+                                                    <a href={frontmatter.source.url} target="_blank" rel="noopener noreferrer">{frontmatter.source.label ?? frontmatter.source.url}</a>
+                                                    {slideViewerUrl(frontmatter.source.url) && <> · <a href={slideViewerUrl(frontmatter.source.url)}>スライドで見る</a></>}
+                                                </li>
                                             ) : null
                                         )}
                                     </ul>

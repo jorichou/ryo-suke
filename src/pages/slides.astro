@@ -1,0 +1,9 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SlideViewer from "../components/SlideViewer.astro";
+---
+
+<BaseLayout pageTitle="スライドビューアー" description="PDF と PowerPoint の資料をスライド形式で閲覧できます。">
+    <h1>スライドビューアー</h1>
+    <SlideViewer src="/asset/pdf/JSIK2026.pdf" filePicker />
+</BaseLayout>

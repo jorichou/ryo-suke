@@ -1,0 +1,255 @@
+---
+interface Props {
+    src?: string;
+    filePicker?: boolean;
+}
+
+const { src, filePicker = false } = Astro.props;
+---
+
+<slide-viewer data-src={src} data-file-picker={filePicker ? "" : undefined}>
+    {filePicker && (
+        <div class="file-bar">
+            <label class="file-picker">
+                ファイルを選択
+                <input type="file" accept=".pdf,.pptx" aria-label="PDF または PowerPoint ファイルを選択" />
+            </label>
+            <span class="file-name"></span>
+        </div>
+    )}
+    <section class="stage" aria-label="スライドビューアー">
+        <canvas class="ambient" aria-hidden="true" hidden></canvas>
+        <div class="toolbar">
+            <output class="page-number" aria-label="現在のページ / 総ページ数" hidden></output>
+            <button type="button" class="expand" aria-label="拡大表示" aria-haspopup="dialog" hidden>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path class="expand-icon" d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+                    <path class="collapse-icon" d="M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5" />
+                </svg>
+            </button>
+        </div>
+        <div class="slides" tabindex="0" role="group" aria-label="スライド。左右の矢印キーで移動できます">
+            <button type="button" class="previous" aria-label="前のスライド" disabled hidden>
+                <span aria-hidden="true"></span>
+            </button>
+            <canvas class="slide" role="img" hidden></canvas>
+            <button type="button" class="next" aria-label="次のスライド" disabled hidden>
+                <span aria-hidden="true"></span>
+            </button>
+            <p class="status" role="status">{src ? "スライドを読み込み中…" : "PDF または PPTX を選択してください。"}</p>
+        </div>
+    </section>
+    <dialog class="expanded-view" aria-label="スライドの拡大表示"></dialog>
+</slide-viewer>
+
+<script>
+    import { SlideViewer } from "../scripts/slide-viewer";
+
+    customElements.define("slide-viewer", SlideViewer);
+</script>
+
+<style>
+    slide-viewer {
+        display: block;
+        min-width: 0;
+        margin-block: 1.5rem 2.5rem;
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+
+    .file-bar {
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+        margin-bottom: 1rem;
+    }
+
+    .file-picker {
+        position: relative;
+        flex: none;
+        overflow: hidden;
+        cursor: pointer;
+        padding: .55rem .9rem;
+        border: 1px solid currentColor;
+        border-radius: .55rem;
+        font-weight: 600;
+    }
+
+    .file-picker input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .file-picker:focus-within,
+    button:focus-visible,
+    .slides:focus-visible {
+        outline: 2px solid #f8994b;
+        outline-offset: 3px;
+    }
+
+    .file-name {
+        overflow-wrap: anywhere;
+        font-size: .9rem;
+    }
+
+    .stage {
+        position: relative;
+        display: grid;
+        grid-template-rows: 1.75rem 1fr;
+        isolation: isolate;
+        overflow: hidden;
+        min-height: 15rem;
+        aspect-ratio: 16 / 9;
+        padding: clamp(.55rem, 2vw, 1.5rem);
+        border: 1px solid #73747b;
+        border-radius: 1.15rem;
+        background: #191a1e;
+        color: #fff;
+    }
+
+    .ambient {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: scale(1.15);
+        filter: blur(26px) brightness(.62) saturate(1.35);
+    }
+
+    .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem;
+        padding-inline: .4rem;
+    }
+
+    .toolbar .expand {
+        width: 1.75rem;
+        padding: 0;
+    }
+
+    .collapse-icon,
+    .expanded-view[open] .expand-icon {
+        display: none;
+    }
+
+    .expanded-view[open] .collapse-icon {
+        display: inline;
+    }
+
+    .expanded-view {
+        box-sizing: border-box;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: #191a1e;
+        overscroll-behavior: contain;
+    }
+
+    .expanded-view::backdrop {
+        background: #191a1e;
+    }
+
+    .expanded-view .stage {
+        box-sizing: border-box;
+        height: 100%;
+        min-height: 0;
+        aspect-ratio: auto;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .page-number {
+        padding: .18rem .55rem;
+        border-radius: 1rem;
+        background: #22232aec;
+        font-size: .875em;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .slides {
+        display: grid;
+        position: relative;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-rows: minmax(0, 1fr);
+        align-items: center;
+        justify-items: center;
+        gap: clamp(.35rem, 2vw, 1.5rem);
+        min-height: 0;
+        padding-block: .65rem;
+    }
+
+    .slide {
+        display: block;
+        grid-column: 2;
+        grid-row: 1;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        object-fit: contain;
+        filter: drop-shadow(0 .55rem 1.15rem #0005);
+    }
+
+    button {
+        display: grid;
+        grid-row: 1;
+        place-items: center;
+        width: clamp(2.0rem, 3.5vw, 3.25rem);
+        aspect-ratio: 1;
+        border: 1px solid #ffffff40;
+        border-radius: 50%;
+        background: #22232a;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    button:hover:enabled {
+        background: #41434c;
+    }
+
+    button:disabled {
+        opacity: .5;
+        cursor: default;
+    }
+
+    button span {
+        width: .6rem;
+        height: .6rem;
+        border-top: 2px solid;
+        border-right: 2px solid;
+        transform: rotate(45deg);
+    }
+
+    .previous {
+        grid-column: 1;
+    }
+
+    .previous span {
+        transform: rotate(-135deg);
+    }
+
+    .next {
+        grid-column: 3;
+    }
+
+    .status {
+        position: absolute;
+        inset-inline: .25rem;
+        margin: 0;
+        text-align: center;
+    }
+</style>
