@@ -1,0 +1,145 @@
+---
+import { defaultTreeAdapter, parse } from "parse5";
+
+interface Props {
+    url: string;
+}
+
+const destination = new URL(Astro.props.url);
+if (!["http:", "https:"].includes(destination.protocol)) {
+    throw new TypeError("LinkCard requires an HTTP or HTTPS URL");
+}
+
+let title = destination.hostname;
+let image: string | undefined;
+
+try {
+    const response = await fetch(destination, { signal: AbortSignal.timeout(5000) });
+    if (response.ok && response.headers.get("content-type")?.includes("text/html")) {
+        const document = parse(await response.text());
+        const html = document.childNodes.find(
+            (node) => defaultTreeAdapter.isElementNode(node) && node.tagName === "html",
+        );
+        const head = html && "childNodes" in html
+            ? html.childNodes.find((node) => defaultTreeAdapter.isElementNode(node) && node.tagName === "head")
+            : undefined;
+        const og = new Map<string, string>();
+        let pageTitle = "";
+
+        for (const node of head && "childNodes" in head ? head.childNodes : []) {
+            if (!defaultTreeAdapter.isElementNode(node)) continue;
+
+            if (node.tagName === "meta") {
+                const key = node.attrs.find(({ name }) => name === "property")?.value.toLowerCase();
+                const value = node.attrs.find(({ name }) => name === "content")?.value.trim();
+                if (key && value && !og.has(key)) og.set(key, value);
+            }
+
+            if (node.tagName === "title" && !pageTitle) {
+                pageTitle = node.childNodes
+                    .filter(defaultTreeAdapter.isTextNode)
+                    .map((child) => child.value)
+                    .join("")
+                    .trim();
+            }
+        }
+
+        title = og.get("og:title") || pageTitle || title;
+        const imageUrl = og.get("og:image") || og.get("og:image:url");
+        if (imageUrl) {
+            const source = new URL(imageUrl, response.url || destination);
+            if (["http:", "https:"].includes(source.protocol)) image = source.href;
+        }
+    }
+} catch {
+    // Keep the link usable when the destination or its metadata is unavailable.
+}
+---
+
+<a class="link-card" href={destination.href} target="_blank">
+    {image && <img src={image} alt="" loading="lazy" decoding="async" />}
+    <div class="link-info">
+        <span class="title">{title}</span>
+        <span class="hostname">{destination.hostname}</span>
+    </div>
+    <span class="link-arrow" aria-hidden="true">↗</span>
+</a>
+
+<style>
+    .link-card {
+        /* --link-accent: var(--theme-color);
+        --link-surface: var(--main-color-white); */
+
+        display: flex;
+        align-items: center;
+        gap: clamp(0.75rem, 3vw, 1.25rem);
+        width: 100%;
+        min-height: 6rem;
+        padding: clamp(0.75rem, 2vw, 1rem);
+        border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+        /* border-inline-start: 4px solid var(--link-accent); */
+        border-radius: 0.875rem;
+        background-color: color-mix(in srgb, var(--link-surface) 95%, var(--link-accent));
+        color: var(--main-color-black);
+        text-decoration: none;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    :global(html.dark) .link-card {
+        --link-accent: var(--theme-color-dark);
+        --link-surface: var(--main-color-black);
+        color: var(--main-color-white);
+    }
+
+    .link-card:is(:hover, :focus-visible) {
+        border-color: var(--link-accent);
+        background-color: color-mix(in srgb, var(--link-surface) 89%, var(--link-accent));
+    }
+
+    .link-card:focus-visible {
+        outline: 2px solid var(--link-accent);
+        outline-offset: 3px;
+    }
+
+    .link-card img {
+        flex: none;
+        display: block;
+        width: min(30%, 9rem);
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        border-radius: 0.5rem;
+    }
+
+    .link-info {
+        display: grid;
+        flex: 1;
+        min-width: 0;
+        gap: 0.25rem;
+    }
+
+    .link-arrow {
+        flex: none;
+        font-size: 1.25rem;
+        line-height: 1;
+    }
+
+    .title {
+        overflow-wrap: anywhere;
+        font-size: clamp(0.95rem, 2vw, 1.125rem);
+        font-weight: var(--font-weight-semibold);
+        line-height: 1.4;
+    }
+
+    .hostname {
+        overflow-wrap: anywhere;
+        color: color-mix(in srgb, currentColor 72%, var(--link-surface));
+        font-size: 0.8rem;
+    }
+
+    @media (max-width: 636px) {
+        .link-card img {
+            width: min(25%, 5rem);
+            aspect-ratio: 1;
+        }
+    }
+</style>

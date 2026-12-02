@@ -15,6 +15,7 @@
     "@astrojs/rss": "^4.0.13",
     "astro": "^5.14.1",
     "katex": "^0.19.1",
+    "parse5": "^7.3.0",
     "preact": "^10.27.2",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0"
