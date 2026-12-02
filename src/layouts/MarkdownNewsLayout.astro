@@ -11,7 +11,7 @@ const formattedDate = new Date(frontmatter.pubDate)
     .replace(/\//g, ".");
 ---
 
-<BaseLayout pageTitle={frontmatter.title} description={frontmatter.description} ogType="article">
+<BaseLayout pageTitle={frontmatter.title} description={frontmatter.description} ogType="article" ogImage={frontmatter.image}>
     <div class="news-container">
         <Breadcrumbs title={frontmatter.title} />
         <div class="news-top">

@@ -6,7 +6,7 @@ import Breadcrumbs from "../components/Breadcrumbs.astro";
 const { frontmatter, headings } = Astro.props;
 ---
 
-<BaseLayout pageTitle={frontmatter.title} description={frontmatter.description} ogType="article">
+<BaseLayout pageTitle={frontmatter.title} description={frontmatter.description} ogType="article" ogImage={frontmatter.image}>
     <div class="work-container">
         <Breadcrumbs title={frontmatter.title} />
         <div class="work-content-wrap">
@@ -92,9 +92,11 @@ const { frontmatter, headings } = Astro.props;
                 </div>
             </aside>
             <div class="right-content">
-                <div class="work-image">
-                    <img src={frontmatter.image.url} alt={frontmatter.image.alt} />
-                </div>
+                {frontmatter.image?.url && (
+                    <div class="work-image">
+                        <img src={frontmatter.image.url} alt={frontmatter.image.alt} />
+                    </div>
+                )}
                 <article>
                     <slot />
                 </article>

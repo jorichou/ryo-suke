@@ -13,17 +13,16 @@ const formattedDate = new Date(frontmatter.pubDate)
     });
 ---
 
-<BaseLayout pageTitle={frontmatter.title} description={frontmatter.description} ogType="article">
+<BaseLayout pageTitle={frontmatter.title} description={frontmatter.description} ogType="article" ogImage={frontmatter.image}>
     <!-- <div class="post-layout"> -->
     <div class="post-container">
         <Breadcrumbs title={frontmatter.title} />
         <div class="post-top">
-            <div class="img-container">
-                <img
-                src={frontmatter.image.url}
-                alt={frontmatter.image.alt}
-                />
-            </div>
+            {frontmatter.image?.url && (
+                <div class="img-container">
+                    <img src={frontmatter.image.url} alt={frontmatter.image.alt} />
+                </div>
+            )}
             <h1 class="post-title">{frontmatter.title}</h1>
             <div class="post-meta">
                 <p class="post-date">{formattedDate}</p>
