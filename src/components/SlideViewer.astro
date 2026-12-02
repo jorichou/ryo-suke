@@ -100,6 +100,7 @@ const { src, filePicker = false } = Astro.props;
     .stage {
         position: relative;
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         grid-template-rows: 1.75rem 1fr;
         isolation: isolate;
         overflow: hidden;
@@ -251,5 +252,37 @@ const { src, filePicker = false } = Astro.props;
         inset-inline: .25rem;
         margin: 0;
         text-align: center;
+    }
+
+    @media (max-width: 800px) {
+        .stage {
+            aspect-ratio: 1;
+            padding-inline: .4rem;
+        }
+
+        .slides {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: auto minmax(0, 1fr) auto;
+            gap: .4rem;
+            padding-block: .4rem;
+        }
+
+        .slide {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        .previous span {
+            transform: rotate(-45deg);
+        }
+
+        .next {
+            grid-column: 1;
+            grid-row: 3;
+        }
+
+        .next span {
+            transform: rotate(135deg);
+        }
     }
 </style>
