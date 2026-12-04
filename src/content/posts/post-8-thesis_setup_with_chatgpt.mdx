@@ -1,44 +1,93 @@
 ---
-title: '卒論の執筆にChatGPTを活用する'
+title: '卒論の執筆にCodexを活用する'
 pubDate: 2026-12-04
-description: 'ChatGPTとCodexを使った卒論の執筆ができるように環境を整えました。'
+description: 'Codexを使った卒論の執筆ができるように環境を整えました。'
 author: 'Ryosuke'
 image:
     url: '/images/posts/sample.png'
     alt: 'アイキャッチ画像の説明'
-tags: ["ChatGPT", "Codex","AIエージェント","Overleaf","卒業論文"]
+tags: ["Codex","AIエージェント","Overleaf","卒業論文"]
 janre: "Tool"
 draft: true
 ---
 
+import LinkCard from '../../components/LinkCard.astro';
+
 ## はじめに
-私は現在大学4年生で卒業論文を執筆している真っ最中なのですが、結構AIを使う機会が多いんですよね。TeXで書いているのでエラーの原因を調べてもらったりとか、本文をどんな感じで書けばいいか教えてもらったりとか。私は、Overleafというウェブ上でTeXが書けるサービスを使って卒論を書いているんですが、このサービスのAI機能って課金要素なので、もし卒論書いていてAIに聞きたいことがあったら、いちいちブラウザのChatGPTにコピペしないといけないんですよね。とくに、複数ファイルにまたがってエラーがでている場合だと、関連するコードをコピペするのも結構手間。そこで、AIを利用した卒論執筆がよりスムーズになるように環境を整えてみることにしました。先ほど、述べたこと以外でもAIで自動化できそうな作業があったので、それも含めて環境整備をしています。
 
-##　CursorでOverleaf原稿を開く
+私は現在大学4年生で、Overleafというウェブ上でTeXが書けるサービスを使って卒業論文を書いています。卒論を書いていると、TeXのコンパイルエラーの原因を調べたり、本文をどんな感じで書けばいいか相談したりとChatGPTに頼る場面が結構あります。
+
+ただ、ブラウザのChatGPTを使っていると相談するたびにエラーメッセージや関連するコードをコピペしないといけないので少し手間です。特に、エラーの原因が複数のファイルにまたがっているときは、それらすべてでエラーの原因になってそうなコードを探して、張り付けるのはかなりめんどくさいです。
+
+そこで、普段使っているエディタのAntigravityでOverleafのプロジェクトを開き、Codexに関連ファイルを見てもらいながら相談できる環境を整えました。この記事では、Overleaf Workshopの導入から、原稿の編集、コンパイル、PDFの確認までを紹介します。
+
+## 拡張機能のセットアップ
+
+普段のコーディングにはAntigravityを使っているので、卒論もそこで編集できるようにしてみました。使った拡張機能は「Overleaf Workshop」です。Cursorでも同じ拡張機能を使えます。
+
+Antigravityの拡張機能ビューで `Overleaf Workshop` を検索し、公開元が `iamhyc` のものをインストールします。検索で見つからない場合は、Open VSXから `.vsix` ファイルをダウンロードし、拡張機能ビューの「…」メニューにある `Install from VSIX...` からインストールできます。
+
+<LinkCard url="https://open-vsx.org/extension/overleaf-workshop/overleaf-workshop" />
+
+Overleaf Workshopを入れると、Overleaf上のファイルを編集して、そのままコンパイルやPDFのプレビューまでできます。コンパイルはOverleaf側で行うので、手元にTeX LiveやLaTeX Workshopを入れたり、別のPDFビューアを用意したりする必要はありません。
 
 
-## Obsidianのメモと卒論PDFの差分から進捗報告を作る
+アカウント連携や操作の流れを動画で見たい方は、VS Codeでの導入例が参考になります。 [VS Code + 
+
+## Overleafアカウントとの連携
+
+インストールが終わったら、左側のツールバーにあるOverleafのアイコンをクリックします。私は、ブラウザでログインしたときのCookieを使って連携しました。
+
+1. ブラウザでOverleafにログインします。開発者ツールの `Network` タブを開いた状態で、Overleafのプロジェクト一覧（`https://www.overleaf.com/project`）を読み込みます。
+2. リクエスト一覧で `/project` を選び、`Headers` → `Request Headers` にある `Cookie` の値をコピーします。
+3. AntigravityのOverleafビューで `www.overleaf.com` のログイン操作を開き、`Login with Cookies` を選んで、コピーした値を貼り付けます。
+
+Overleafビューにプロジェクト一覧が表示されたら、連携完了です。Cookieはログインに使う情報なので、チャットや記事には貼り付けないようにしましょう。
+
+## プロジェクトを開いてPDFを確認する
+
+Overleafビューの一覧から編集したいプロジェクトを選んで開きます。エクスプローラーに `main.tex` などのファイルが表示されるので、普段どおりに編集して保存します。保存した変更はOverleaf側にも反映されます。 
+
+原稿を保存したら、エディタ右上の緑の再生ボタンでコンパイルします。コンパイルが成功したら、その隣のプレビューボタンでPDFを開けます。キーボードで操作したいときは、次のショートカットも使えます。
+
+| 操作 | Windows・Linux | macOS |
+| --- | --- | --- |
+| コンパイル | `Ctrl + Alt + B` | `Cmd + Option + B` |
+| PDFをプレビュー | `Ctrl + Alt + V` | `Cmd + Option + V` |
+| ソースのカーソル位置に対応する箇所をPDFで表示 | `Ctrl + Alt + J` | `Cmd + Option + J` |
+
+また、PDF上の文章をダブルクリックすることで、対応するソースコードの位置に移動できます。
+
+コンパイルに失敗したら、エディタ下部の「問題」パネルや、ブラウザ版Overleafのコンパイルログを確認します。
+
+## テキストの折り返し設定（任意）
+
+卒論の本文を書いていると、エディタの幅に収まらない長い行が出てきます。私は横にスクロールせずに読みたかったので、TeX、Markdown、プレーンテキスト、BibTeXのファイルで折り返しを有効にしました。
+
+`Ctrl + Shift + P`（macOSでは `Cmd + Shift + P`）でコマンドパレットを開き、`Preferences: Open User Settings (JSON)` を実行します。`settings.json` が開いたら、一番外側の波括弧の内側に次の設定を追加します。すでに設定項目がある場合は、項目同士をカンマで区切ります。
+
+```jsonc
+"[latex][markdown][plaintext][bibtex]": {
+    "editor.wordWrap": "on",
+    "editor.wrappingIndent": "same"
+}
+```
+
+これで、長い行はエディタの幅に合わせて画面上で折り返されます。折り返した行も元の行と同じ字下げになるので、段落や箇条書きの位置を追いやすくなりました。このような設定方法であれば、指定した拡張子のファイルのみ折り返しを有効にすることができます。私は他のソースコード（.pyなど）では折り返しをしたくなかったのでこの方法を採用しました。
 
 
-## Zoteroに登録した論文について質問できるようにする
+## おわりに
+
+Overleafアカウントとの連携でCookieを使うところは少し難しかったのですが、それ以外に関しては割と簡単に設定できました。卒論の提出時期も近づいてきたので、この環境でしっかりと書いていきたいと思います。
 
 
-## まとめ
+## 参考資料
+
+Overleaf Workshopの導入
+<LinkCard url="https://github.com/overleaf-workshop/Overleaf-Workshop/blob/master/docs/wiki.md" />
 
 
-## メモ
-- Overleafを使って卒論の執筆を行っていた。
-    - AIに文章の推敲やTeXのエラー理由を質問する際に、ブラウザのChatGPTにコードをコピペしなければならず、面倒だった。
-    - AIが直接コードを参照できるようにしたい。
-- 指導教員の先生に毎週進捗報告をして、その時点での論文をPDFに落として提出している。
-    - 進めたことをメモしたマークダウンをそのままPDF化して、提出していた。
-    - 先週の論文PDFとの差分とメモを確認して、きれいな進捗報告を作る作業をAIとのチャットのみで行いたい。
+<LinkCard url="https://www.youtube.com/watch?v=xay1yil6iTU" />
 
-そのためにやったことは、
-- VSCodeの拡張機能、Overleaf WorkplaceをCursur導入して、Overleafのプロジェクトをローカルで編集できるようにする。
-- Codexの拡張機能を入れることで、TeXの本文をAIに読み込ませることが可能になる。
-- TeXとテキスト、マークダウン、BibTeXに文章の折り返しを設定して、編集しやすくする。
-
-- ChatGPTアプリにObsidianプラグインを入れる。進捗メモにはObsidianを使っており、VaultをOneDrive上に作成しているうえに提出用の論文PDFもOneDriveにおいているので、Codexでそのディレクトリを対象としたプロジェクトを作ることで、AIとの対話だけで進捗報告を作成することができる。
-
-- Zoteroプラグインを入れて、登録した論文をソースとした会話できるようになった。参考文献などをZoteroに登録し読み込ませるだけで、要約などが可能になった。今までのnotebookLMに論文ファイルをアップロードする必要はない。
+言語別のエディタ設定
+<LinkCard url="https://code.visualstudio.com/docs/configure/settings#_language-specific-editor-settings" />
