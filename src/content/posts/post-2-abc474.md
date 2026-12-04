@@ -3,7 +3,7 @@ layout: ../../layouts/MarkdownPostLayout.astro
 title: '【AtCoder参加記】ABC474'
 pubDate: 2026-09-06
 description: 'ABC474に参加しました。'
-author: 'Ryousuke'
+author: 'Ryosuke'
 image:
     url: '/images/posts/atcoder-joinlog-head.png'
     alt: 'AtCoder参加記タイトル画像'

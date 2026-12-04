@@ -3,7 +3,7 @@ layout: ../../layouts/MarkdownPostLayout.astro
 title: '初めての学会発表@CSSJ2026'
 pubDate: 2026-06-04
 description: '第5回計算社会科学会（CSSJ2026）での初めての学会発表を振り返ります。'
-author: 'Ryousuke'
+author: 'Ryosuke'
 image:
     url: '/images/posts/post-1/dinner_after_presentation.JPG'
     alt: '発表後のお食事'
