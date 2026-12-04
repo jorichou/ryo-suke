@@ -85,6 +85,10 @@ try {
         transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
+    .link-card + .link-card {
+        margin-block-start: 0.75rem;
+    }
+
     :global(html.dark) .link-card {
         --link-accent: var(--theme-color-dark);
         --link-surface: var(--main-color-black);
