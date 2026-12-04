@@ -38,6 +38,7 @@ const formattedDate = new Date(postDate).toLocaleDateString('ja-JP', {
     }
 
     .date {
+        flex-shrink: 0;
         font-size: 1.1rem;
         color: #212121;
         font-weight: 400;
@@ -49,6 +50,10 @@ const formattedDate = new Date(postDate).toLocaleDateString('ja-JP', {
         font-weight: 400;
         margin: 0 5rem;
         color: #212121;
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
     }
 
     .news-post p {
@@ -74,6 +79,8 @@ const formattedDate = new Date(postDate).toLocaleDateString('ja-JP', {
         .title {
             font-size: 0.8rem;
             margin: 0;
+            max-width: 100%;
+            flex-shrink: 0;
         }
     }
 
