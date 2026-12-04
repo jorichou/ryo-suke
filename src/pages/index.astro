@@ -80,7 +80,8 @@ const { posts, news, works } = await getHomeContent();
                         posts.map((post) => (
                             <BlogPost
                                 postDate={post.data.pubDate}
-                                img_url={post.data.image?.url}
+                                slug={post.slug}
+                                imageUrl={post.data.image?.url}
                                 title={post.data.title}
                                 janre={post.data.janre}
                                 url={`/posts/${post.slug}`}

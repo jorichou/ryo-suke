@@ -23,6 +23,6 @@ const { posts } = Astro.props;
 <BaseLayout pageTitle={tag} description={`${tag}のタグが付いた記事一覧。`}>
     <p>{tag}のタグが付いた記事</p>
     <ul>
-        {posts.map((post: any) => <BlogPost url={`/posts/${post.slug}`} title={post.data.title} postDate={post.data.pubDate} img_url={post.data.image?.url}/>)}
+        {posts.map((post: CollectionEntry<'posts'>) => <BlogPost url={`/posts/${post.slug}`} title={post.data.title} postDate={post.data.pubDate} slug={post.slug} imageUrl={post.data.image?.url} janre={post.data.janre} />)}
     </ul>
 </BaseLayout>

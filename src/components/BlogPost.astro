@@ -1,7 +1,10 @@
 ---
 import Tag from "./Tag.astro";
 
-const { postDate, img_url, title, url, janre } = Astro.props;
+import { ogpImagePath, ogpVariants } from '../lib/ogp/variants';
+
+const { postDate, slug, title, url, janre, imageUrl } = Astro.props;
+const thumbnailUrl = imageUrl || ogpImagePath(slug, 'landscape');
 
 // A simple date formatter
 const formattedDate = new Date(postDate).toLocaleDateString('ja-JP', {
@@ -45,12 +48,16 @@ a {
 }
 
 .img-container {
-    aspect-ratio: 4 / 3; /* Sets a 16:9 aspect ratio */
+    display: block;
+    flex-shrink: 0;
+    height: 100%;
+    aspect-ratio: 4 / 3;
     background-color: #f0f0f0; /* Placeholder color */
     border-right: 1px solid #9E9E9E;
 }
 
 .img-container img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover; /* This makes the image cover the container, cropping it */
@@ -162,9 +169,15 @@ html.dark li:hover {
 
 <li class="post-item" data-janre={janre}>
     <a href={url}>
-        <div class="img-container">
-            <img src={img_url} alt={`Image for ${title}`} />
-        </div>
+        <picture class="img-container">
+            {!imageUrl && <source media="(max-width: 636px)" srcset={ogpImagePath(slug, 'square')} />}
+            <img
+                src={thumbnailUrl}
+                alt=""
+                width={imageUrl ? undefined : ogpVariants.landscape.width}
+                height={imageUrl ? undefined : ogpVariants.landscape.height}
+            />
+        </picture>
         <div class="blog-info">
             <div class="text-content">
                 <p class="date">{formattedDate}</p>

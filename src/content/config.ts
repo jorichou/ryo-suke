@@ -51,6 +51,7 @@ const postsCollection = defineCollection({
     }).optional(),
     tags: z.array(z.string()).optional(),
     janre: z.string(),
+    ogpIcon: z.enum(['atcoder', 'research', 'code', 'figma', 'python', 'tools']).optional(),
     draft: z.boolean().optional().default(false),
   })
 });

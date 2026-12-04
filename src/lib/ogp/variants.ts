@@ -1,0 +1,11 @@
+export const ogpVariants = {
+  wide: { width: 1200, height: 630 },
+  landscape: { width: 1200, height: 900 },
+  square: { width: 1080, height: 1080 },
+} as const;
+
+export type OgpVariant = keyof typeof ogpVariants;
+
+export function ogpImagePath(slug: string, variant: OgpVariant) {
+  return `/ogp/${slug}/${variant}.png`;
+}
