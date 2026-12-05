@@ -1,0 +1,37 @@
+---
+const { src, alt } = Astro.props;
+---
+
+<div class="img-frame">
+    <img
+        class="img-frame"
+        src={src}
+        alt={alt}
+        width="1200"
+        height="630"
+    />
+</div>
+
+<style>
+    .img-frame {
+        display: flex;
+        width: 100%;
+        height: auto;
+        margin-inline: auto;
+        margin: 3vh 0;
+        justify-self: center;
+
+    }
+
+    .img-frame img {
+        width: 100%;
+        height: auto;
+    }
+
+    @media (min-width: 637px) {
+        .img-frame {
+            width: 70%;
+            margin: 5vh 0;
+        }
+    }
+</style>
