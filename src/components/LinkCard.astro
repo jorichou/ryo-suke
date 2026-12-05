@@ -57,7 +57,11 @@ try {
 ---
 
 <a class="link-card" href={destination.href} target="_blank">
-    {image && <img src={image} alt="" loading="lazy" decoding="async" />}
+    {image && (
+        <div class="link-preview">
+            <img src={image} alt="" loading="lazy" decoding="async" />
+        </div>
+    )}
     <div class="link-info">
         <span class="title">{title}</span>
         <span class="hostname">{destination.hostname}</span>
@@ -105,12 +109,18 @@ try {
         outline-offset: 3px;
     }
 
-    .link-card img {
+    .link-preview {
         flex: none;
-        display: block;
         width: min(30%, 9rem);
         aspect-ratio: 16 / 9;
-        object-fit: cover;
+    }
+
+    .link-preview img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: center;
         border-radius: 0.5rem;
     }
 
@@ -141,7 +151,7 @@ try {
     }
 
     @media (max-width: 636px) {
-        .link-card img {
+        .link-preview {
             width: min(25%, 5rem);
             aspect-ratio: 1;
         }
