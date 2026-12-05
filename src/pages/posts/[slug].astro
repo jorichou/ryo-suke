@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
-import { ogpImagePath, ogpVariants } from '../../lib/ogp/variants';
+import { isPublicImageUrl, ogpImagePath, ogpVariants } from '../../lib/ogp/variants';
 import MarkdownPostLayout from '../../layouts/MarkdownPostLayout.astro';
 
 export async function getStaticPaths() {
@@ -16,12 +16,17 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props as { entry: CollectionEntry<'posts'> };
 const { Content, headings } = await entry.render();
-const ogImage = entry.data.image?.url ? entry.data.image : {
+const customImage = entry.data.image?.url ? entry.data.image : undefined;
+const ogImage = customImage ?? {
   url: ogpImagePath(entry.slug, 'wide'),
   alt: entry.data.title,
   ...ogpVariants.wide,
 };
+const twitterImage = customImage && !isPublicImageUrl(customImage.url) ? customImage : {
+  url: ogpImagePath(entry.slug, 'square'),
+  alt: customImage?.alt ?? entry.data.title,
+};
 ---
-<MarkdownPostLayout frontmatter={entry.data} headings={headings} ogImage={ogImage}>
+<MarkdownPostLayout frontmatter={entry.data} headings={headings} ogImage={ogImage} twitterImage={twitterImage}>
   <Content />
 </MarkdownPostLayout>

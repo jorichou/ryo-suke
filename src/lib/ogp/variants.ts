@@ -9,3 +9,7 @@ export type OgpVariant = keyof typeof ogpVariants;
 export function ogpImagePath(slug: string, variant: OgpVariant) {
   return `/ogp/${slug}/${variant}.png`;
 }
+
+export function isPublicImageUrl(url: string) {
+  return /^\/(?![\/\\])/.test(url);
+}

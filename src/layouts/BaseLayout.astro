@@ -3,7 +3,7 @@ import '../styles/global.css'
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
-const { pageTitle, description = "Ryosukeのポートフォリオとブログです。", ogType = "website", ogImage } = Astro.props;
+const { pageTitle, description = "Ryosukeのポートフォリオとブログです。", ogType = "website", ogImage, twitterImage } = Astro.props;
 const tabTitle = pageTitle === "Home" ? "Ryosuke" : `${pageTitle} | Ryosuke`;
 const siteUrl = Astro.site ?? new URL("https://ryo-suke.org");
 const pageUrl = new URL(Astro.url.pathname, siteUrl).href;
@@ -12,6 +12,8 @@ const imageHeight = ogImage?.url ? ogImage.height : 630;
 const ogImageUrl = ogImage?.url
 	? new URL(ogImage.url, pageUrl).href
 	: new URL("/ryosuke-ogp.jpg", siteUrl).href;
+const twitterImageUrl = twitterImage?.url ? new URL(twitterImage.url, pageUrl).href : ogImageUrl;
+const twitterImageAlt = twitterImage?.alt ?? ogImage?.alt;
 ---
 
 
@@ -35,10 +37,11 @@ const ogImageUrl = ogImage?.url
 		{ogImage?.alt && <meta property="og:image:alt" content={ogImage.alt} />}
 		{imageWidth && <meta property="og:image:width" content={imageWidth} />}
 		{imageHeight && <meta property="og:image:height" content={imageHeight} />}
-		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:card" content={twitterImage?.url ? "summary" : "summary_large_image"} />
 		<meta name="twitter:title" content={tabTitle} />
 		<meta name="twitter:description" content={description} />
-		<meta name="twitter:image" content={ogImageUrl} />
+		<meta name="twitter:image" content={twitterImageUrl} />
+		{twitterImageAlt && <meta name="twitter:image:alt" content={twitterImageAlt} />}
 		<script is:inline>
 			const theme = (() => {
 				if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {

@@ -4,7 +4,7 @@ import TableOfContents from "../components/TableOfContents.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 import Tag from "../components/Tag.astro";
 import "katex/dist/katex.min.css";
-const { frontmatter, ogImage = frontmatter.image } = Astro.props;
+const { frontmatter, ogImage = frontmatter.image, twitterImage } = Astro.props;
 const usesGeneratedImage = !frontmatter.image?.url;
 const formattedDate = new Date(frontmatter.pubDate)
     .toLocaleDateString("ja-JP", {
@@ -14,7 +14,7 @@ const formattedDate = new Date(frontmatter.pubDate)
     });
 ---
 
-<BaseLayout pageTitle={frontmatter.title} description={frontmatter.description} ogType="article" ogImage={ogImage}>
+<BaseLayout pageTitle={frontmatter.title} description={frontmatter.description} ogType="article" ogImage={ogImage} twitterImage={twitterImage}>
     <!-- <div class="post-layout"> -->
     <div class="post-container">
         <Breadcrumbs title={frontmatter.title} />
