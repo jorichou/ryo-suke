@@ -17,16 +17,17 @@ export async function getStaticPaths() {
 const { entry } = Astro.props as { entry: CollectionEntry<'posts'> };
 const { Content, headings } = await entry.render();
 const customImage = entry.data.image?.url ? entry.data.image : undefined;
-const ogImage = customImage ?? {
+const headerImage = customImage ?? {
   url: ogpImagePath(entry.slug, 'wide'),
   alt: entry.data.title,
   ...ogpVariants.wide,
 };
-const twitterImage = customImage && !isPublicImageUrl(customImage.url) ? customImage : {
+const shareImage = customImage && !isPublicImageUrl(customImage.url) ? customImage : {
   url: ogpImagePath(entry.slug, 'square'),
   alt: customImage?.alt ?? entry.data.title,
+  ...ogpVariants.square,
 };
 ---
-<MarkdownPostLayout frontmatter={entry.data} headings={headings} ogImage={ogImage} twitterImage={twitterImage}>
+<MarkdownPostLayout frontmatter={entry.data} headings={headings} headerImage={headerImage} shareImage={shareImage}>
   <Content />
 </MarkdownPostLayout>

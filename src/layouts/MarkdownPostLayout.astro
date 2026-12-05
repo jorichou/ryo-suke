@@ -4,7 +4,7 @@ import TableOfContents from "../components/TableOfContents.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 import Tag from "../components/Tag.astro";
 import "katex/dist/katex.min.css";
-const { frontmatter, ogImage = frontmatter.image, twitterImage } = Astro.props;
+const { frontmatter, headerImage = frontmatter.image, shareImage } = Astro.props;
 const usesGeneratedImage = !frontmatter.image?.url;
 const formattedDate = new Date(frontmatter.pubDate)
     .toLocaleDateString("ja-JP", {
@@ -14,19 +14,19 @@ const formattedDate = new Date(frontmatter.pubDate)
     });
 ---
 
-<BaseLayout pageTitle={frontmatter.title} description={frontmatter.description} ogType="article" ogImage={ogImage} twitterImage={twitterImage}>
+<BaseLayout pageTitle={frontmatter.title} description={frontmatter.description} ogType="article" ogImage={shareImage ?? headerImage} twitterImage={shareImage}>
     <!-- <div class="post-layout"> -->
     <div class="post-container">
         <Breadcrumbs title={frontmatter.title} />
         <div class="post-top">
-            {ogImage?.url && (
+            {headerImage?.url && (
                 <div class="img-container">
                     <img
                         class:list={{ "generated-image": usesGeneratedImage }}
-                        src={ogImage.url}
-                        alt={usesGeneratedImage ? "" : ogImage.alt}
-                        width={ogImage.width}
-                        height={ogImage.height}
+                        src={headerImage.url}
+                        alt={usesGeneratedImage ? "" : headerImage.alt}
+                        width={headerImage.width}
+                        height={headerImage.height}
                     />
                 </div>
             )}
