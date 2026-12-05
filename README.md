@@ -1,62 +1,67 @@
-# Astro Starter Kit: Minimal
+# Ryosuke のポートフォリオ・ブログ
 
-## Favorites ギャラリーの編集
+プロフィール、研究発表や制作物、AtCoder参加記などを掲載する個人サイトです。Astro 5 と Preact を使い、記事は Markdown または MDX で管理しています。[公開サイト](https://ryo-suke.org)
 
-About ページの Favorites は `src/data/favorites.ts` の `favorites` 配列で管理します。
-配列に以下の形式の項目を追加すると、カードが追加されます。
+## ローカル開発
+
+リポジトリのルートで実行します。パッケージ管理には `package.json` で指定している Bun 1.3.1 を使います。
+
+```sh
+bun install --frozen-lockfile
+bun run dev
+```
+
+開発サーバーは既定で `http://localhost:4321` で開けます。
+
+| コマンド | 用途 |
+| --- | --- |
+| `bun run dev` | 開発サーバーを起動する |
+| `bun run build` | 本番用の静的ファイルを `dist/` に生成する |
+| `bun run preview` | ビルド済みのサイトをローカルで確認する |
+
+## 記事・作品・お知らせの追加
+
+| コンテンツ | 保存先 | テンプレート |
+| --- | --- | --- |
+| ブログ記事 | `src/content/posts/` | [post.mdx](src/templates/post.mdx) |
+| AtCoder参加記 | `src/content/posts/` | [atcoder.mdx](src/templates/atcoder.mdx) |
+| 作品・研究発表 | `src/content/works/` | [work.mdx](src/templates/work.mdx) |
+| お知らせ | `src/content/news/` | [news.mdx](src/templates/news.mdx) |
+
+テンプレートを保存先にコピーし、冒頭の `title`、`pubDate`、`description` などを設定します。ブログ記事のカテゴリには `janre` を指定します。設定項目の定義は [src/content/config.ts](src/content/config.ts) にあります。
+
+執筆中は `draft: true` にすると、開発サーバーで確認でき、本番ビルドでは公開ページや RSS から除外されます。公開する際は `draft: false` にします。公開済みのブログ記事・作品・お知らせは `/rss.xml` にまとまります。
+
+記事画像は `public/images/` に置き、`image.url` には `/images/` から始まるパスを指定します。ブログ記事では、画像を省略すると記事タイトル入りの OGP 画像が生成されます。サイト内の画像を指定した場合は、その画像を使った正方形版も生成されます。MDX では `LinkCard` で外部リンクのカードを、`SlideViewer` で発表スライドを埋め込めます。数式には KaTeX を使っています。
+
+## About ページの編集
+
+### Favorites
+
+[src/data/favorites.ts](src/data/favorites.ts) の `favorites` 配列に項目を追加します。画像は `public/images/` に置きます。
 
 ```ts
 {
     title: 'カードのタイトル',
     image: '/images/favorites/example.jpg',
     description: 'カードの裏面に表示する紹介文。',
-    // youtubeId: '動画の11文字のID', // 動画を紹介する場合のみ指定
+    // youtubeId: '動画の11文字のID',
 },
 ```
 
-画像は `public/images/` 配下に置き、`image` には `/images/` から始まるパスを指定します。
-YouTube 動画を紹介する場合は、`youtubeId` に `watch?v=` の後にある11文字のIDを指定してください。
-再生ボタンからモーダルが開き、閉じるボタン・Escキー・背景のクリックで閉じると再生を停止します。
-自動再生がブラウザーに制限される場合は、プレーヤー内の再生ボタンで開始できます。
+YouTube 動画を紹介する場合は、`youtubeId` に動画 URL の `v` パラメータの値を指定します。動画はモーダルで再生され、閉じると停止します。
 
-```sh
-npm create astro@latest -- --template minimal
-```
+### 写真ギャラリー
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+写真を `public/images/galary/` に置き、[src/data/gallery.json](src/data/gallery.json) に画像ファイル名を `file` として登録します。`place` と `location` に撮影場所を記入し、`published: true` にすると表示されます。
 
-## 🚀 Project Structure
+## 主なディレクトリ
 
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+| パス | 内容 |
+| --- | --- |
+| `src/pages/` | トップページ、ブログ一覧、記事詳細、RSS などのルート |
+| `src/content/` | ブログ記事・作品・お知らせの本文とスキーマ |
+| `src/components/`・`src/layouts/` | 共通コンポーネントとページのレイアウト |
+| `src/data/` | Favorites と写真ギャラリーのデータ |
+| `src/lib/ogp/` | ブログ記事の OGP 画像生成 |
+| `public/` | 画像や発表資料の PDF などの静的ファイル |
