@@ -8,11 +8,18 @@ const ink = '#212121';
 const accent = '#E86B79';
 const fontfile = resolve('src/lib/ogp/NotoSansJP-Bold.ttf');
 
-const layouts = {
-  wide: { logoY: 58, iconX: 988, iconY: 315, radius: 91, titleY: 329, titleWidth: 680, titleHeight: 282, ruleY: 554 },
-  landscape: { logoY: 64, iconX: 992, iconY: 450, radius: 82, titleY: 455, titleWidth: 755, titleHeight: 360, ruleY: 805 },
-  square: { logoY: 85, iconX: 922, iconY: 150, radius: 86, titleY: 570, titleWidth: 940, titleHeight: 420, ruleY: 975 },
-} satisfies Record<OgpVariant, Record<string, number>>;
+// The artwork uses square-master coordinates. Shorter variants show its central rows.
+const layout = {
+  left: 124,
+  logoY: 352,
+  titleY: 600,
+  titleWidth: 700,
+  titleHeight: 252,
+  iconX: 964,
+  iconY: 600,
+  iconRadius: 84,
+  ruleY: 809,
+};
 
 const assetIcons = {
   atcoder: 'images/action-icon/SolarCupBold-white.svg',
@@ -66,7 +73,7 @@ async function renderTitle(title: string, width: number, height: number) {
 
   const limit = Math.min(glyphs.length, 512);
   const value = prefix(limit);
-  for (const size of [66, 60, 54, 48, 42, 36, 32]) {
+  for (const size of [64, 60, 54, 48, 42, 36, 32]) {
     const image = await render(value, size);
     if (image.info.height <= height) return image;
   }
@@ -91,11 +98,12 @@ async function renderTitle(title: string, width: number, height: number) {
 
 export async function renderOgp(variant: OgpVariant, title: string, genre: string, icon?: OgpIcon) {
   const { width, height } = ogpVariants[variant];
-  const { logoY, iconX, iconY, radius, titleY, titleWidth, titleHeight, ruleY } = layouts[variant];
+  const { left, logoY, iconX, iconY, iconRadius, titleY, titleWidth, titleHeight, ruleY } = layout;
+  const cropTop = (ogpVariants.square.height - height) / 2;
   const frame = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
     <rect width="${width}" height="${height}" fill="${paper}"/>
-    <circle cx="${iconX}" cy="${iconY}" r="${radius}" fill="${accent}"/>
-    <rect x="70" y="${ruleY}" width="84" height="6" rx="3" fill="${accent}"/>
+    <circle cx="${iconX}" cy="${iconY - cropTop}" r="${iconRadius}" fill="${accent}"/>
+    <rect x="${left}" y="${ruleY - cropTop}" width="84" height="6" rx="3" fill="${accent}"/>
   </svg>`);
   const [logo, glyph, label] = await Promise.all([
     sharp(await readFile(resolve('public/izuchi-logo2.svg'))).resize(68, 68).png().toBuffer(),
@@ -103,8 +111,8 @@ export async function renderOgp(variant: OgpVariant, title: string, genre: strin
     renderTitle(title, titleWidth, titleHeight),
   ]);
   return sharp(frame).composite([
-    { input: logo, left: 70, top: logoY },
-    { input: glyph, left: iconX - 44, top: iconY - 44 },
-    { input: label.data, left: 70, top: titleY - Math.round(label.info.height / 2) },
+    { input: logo, left, top: logoY - cropTop },
+    { input: glyph, left: iconX - 44, top: iconY - cropTop - 44 },
+    { input: label.data, left, top: titleY - cropTop - Math.round(label.info.height / 2) },
   ]).png().toBuffer();
 }
