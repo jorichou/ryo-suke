@@ -1,0 +1,15 @@
+# Legacy article URLs from before the content filenames were renamed.
+/news/news-1 /news/news-1-publish_homepage/ 301
+/news/news-1/ /news/news-1-publish_homepage/ 301
+/news/news-3-newsite /news/news-3-homepage2/ 301
+/news/news-3-newsite/ /news/news-3-homepage2/ 301
+/posts/post-1 /posts/post-1-cssj2026/ 301
+/posts/post-1/ /posts/post-1-cssj2026/ 301
+/works/work-1 /works/work-1-homepage/ 301
+/works/work-1/ /works/work-1-homepage/ 301
+/works/work-2 /works/work-2-cssj2026/ 301
+/works/work-2/ /works/work-2-cssj2026/ 301
+/works/work-3-jsik /works/work-3-jsik2026/ 301
+/works/work-3-jsik/ /works/work-3-jsik2026/ 301
+/works/work-4-newsite /works/work-4-homepage2/ 301
+/works/work-4-newsite/ /works/work-4-homepage2/ 301
