@@ -43,7 +43,7 @@ const photos = readdirSync(join(process.cwd(), 'public/images/galary'))
                 </figure>
             ))}
         </div>
-        <!-- <p class="gallery-count" aria-hidden="true"><span data-gallery-count>0</span> / {photos.length}</p> -->
+        <p class="gallery-count" aria-hidden="true"><span data-gallery-count>0</span> / {photos.length}</p>
     </div>
 </section>
 
@@ -84,6 +84,7 @@ const photos = readdirSync(join(process.cwd(), 'public/images/galary'))
         z-index: var(--layer);
         visibility: hidden;
     }
+    .gallery[data-animated] .gallery-photo[data-visible] { visibility: visible; }
     .gallery[data-animated] .gallery-image {
         position: absolute;
         inset: 0 23%;
@@ -160,27 +161,54 @@ const photos = readdirSync(join(process.cwd(), 'public/images/galary'))
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         let frame = 0;
         let step = 1;
+        let visibleCount = 0;
+        let current = -1;
+        let moving = -1;
+        let inView = false;
 
         const render = () => {
             frame = 0;
-            if (reducedMotion.matches || photos.length === 0) return;
+            if (!inView || reducedMotion.matches || photos.length === 0) return;
             const top = parseFloat(getComputedStyle(stage).top);
             const progress = Math.max(0, (top - gallery.getBoundingClientRect().top) / step);
             const distance = stage.clientHeight;
-            const current = Math.min(photos.length - 1, Math.max(0, Math.floor(progress)));
-            photos.forEach((photo, index) => {
-                // Each photo rises for 80% of its scroll interval, then rests at the center.
-                const amount = Math.min(1, Math.max(0, (progress - index) / 0.8));
+            const nextCount = Math.min(photos.length, Math.ceil(progress));
+            const nextCurrent = nextCount - 1;
+
+            for (let index = visibleCount; index < nextCount; index++) {
+                photos[index].setAttribute('aria-hidden', 'true');
+                photos[index].setAttribute('data-visible', '');
+            }
+            for (let index = nextCount; index < visibleCount; index++) {
+                photos[index].removeAttribute('data-visible');
+            }
+            if (nextCount !== visibleCount) {
+                if (count) count.textContent = String(nextCount);
+                visibleCount = nextCount;
+            }
+
+            if (nextCurrent !== current) {
+                photos[current]?.removeAttribute('data-current');
+                photos[current]?.setAttribute('aria-hidden', 'true');
+                photos[nextCurrent]?.setAttribute('data-current', '');
+                photos[nextCurrent]?.removeAttribute('aria-hidden');
+                current = nextCurrent;
+            }
+
+            // Each photo rises for 80% of its scroll interval, then rests at the center.
+            const amount = (progress - current) / 0.8;
+            const nextMoving = current >= 0 && amount < 1 ? current : -1;
+            if (moving !== nextMoving) {
+                images[moving]?.style.removeProperty('transform');
+                moving = nextMoving;
+            }
+            if (moving >= 0) {
                 const eased = 1 - Math.pow(1 - amount, 3);
-                photo.style.visibility = amount > 0 ? 'visible' : 'hidden';
-                photo.toggleAttribute('data-current', index === current && amount > 0);
-                photo.setAttribute('aria-hidden', String(index !== current || amount === 0));
-                images[index].style.transform = `translateY(${(1 - eased) * distance}px) scale(${0.45 + eased * 0.55})`;
-            });
-            if (count) count.textContent = String(Math.min(photos.length, Math.ceil(progress)));
+                images[moving].style.transform = `translateY(${(1 - eased) * distance}px) scale(${0.45 + eased * 0.55})`;
+            }
         };
         const schedule = () => {
-            if (!frame) frame = requestAnimationFrame(render);
+            if (inView && !reducedMotion.matches && !frame) frame = requestAnimationFrame(render);
         };
         const resize = () => {
             const animated = !reducedMotion.matches && photos.length > 0;
@@ -188,11 +216,15 @@ const photos = readdirSync(join(process.cwd(), 'public/images/galary'))
             if (!animated) {
                 gallery.style.removeProperty('--gallery-height');
                 photos.forEach((photo, index) => {
-                    photo.style.removeProperty('visibility');
                     images[index].style.removeProperty('transform');
                     photo.removeAttribute('aria-hidden');
                     photo.removeAttribute('data-current');
+                    photo.removeAttribute('data-visible');
                 });
+                visibleCount = 0;
+                current = -1;
+                moving = -1;
+                if (count) count.textContent = '0';
                 return;
             }
             step = Math.max(320, window.innerHeight * 0.65);
@@ -203,5 +235,10 @@ const photos = readdirSync(join(process.cwd(), 'public/images/galary'))
         window.addEventListener('resize', resize);
         reducedMotion.addEventListener('change', resize);
         resize();
+        const observer = new IntersectionObserver(([entry]) => {
+            inView = entry.isIntersecting;
+            schedule();
+        });
+        observer.observe(gallery);
     });
 </script>
