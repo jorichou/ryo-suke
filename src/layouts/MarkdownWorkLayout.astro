@@ -376,4 +376,28 @@ function slideViewerUrl(url: string) {
     html.dark .right-content :global(p) {
         color: var(--main-color-white);
     }
+
+    .right-content :global(.callout-warning) {
+        --warning-accent: #945000;
+        margin: 1.2rem 0;
+        padding: 1rem 1.25rem;
+        border-inline-start: 0.3rem solid #f59e0b;
+        border-radius: 0 0.6rem 0.6rem 0;
+        background-color: #fff5e5;
+    }
+
+    html.dark .right-content :global(.callout-warning) {
+        --warning-accent: #ffbf60;
+        background-color: #332617;
+    }
+
+    .right-content :global(.callout-warning > p) {
+        margin: 0.5rem 0 0;
+    }
+
+    .right-content :global(.callout-warning > .callout-title) {
+        margin: 0;
+        color: var(--warning-accent);
+        font-weight: var(--font-weight-semibold);
+    }
 </style>
