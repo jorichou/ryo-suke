@@ -44,7 +44,7 @@ try {
             }
         }
 
-        title = og.get("og:title") || pageTitle || title;
+        title = pageTitle || og.get("og:title") || title;
         const imageUrl = og.get("og:image") || og.get("og:image:url");
         if (imageUrl) {
             const source = new URL(imageUrl, response.url || destination);
