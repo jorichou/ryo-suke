@@ -1,0 +1,46 @@
+---
+title: 'Reference Maker'
+pubDate: 2026-12-06
+description: '参考文献を作成するアプリです。'
+author: 'Ryosuke'
+image:
+    url: '/images/works/work-5/reference_maker_samnail.webp'
+    alt: '作品のスクリーンショット'
+tags: ["参考文献", "TypeScript"]
+type: "Wep App"
+year: "2026"
+role: "All"
+source:
+    url: "https://github.com/jorichou/reference-maker"
+    label: "GitHub"
+link:
+    url: "https://reference-maker.ryo-suke.org"
+    label: "Reference Maker"
+draft: true
+---
+
+import LinkCard from '../../components/LinkCard.astro'
+
+## 概要
+大学の課題レポートを書いると、指定された形式で参考文献を書かないといけないときがあります。レポートの内容によっては複数の参考文献があるため、参照したWebサイトなどの情報を一つ一つ指定された形式で書くのは大変だと感じました。そこで、参照した文献のURLなどを入力することで自動で指定した形式で参考文献を作ってくれるWebアプリを作成しました。
+
+以下のアプリを参考にしました。
+<LinkCard url="https://itou-daiki.github.io/reference-supporter/" />
+
+## 主な機能 / 特徴
+- 書籍、論文、Webサイトの参考文献を作成できる。
+- 書籍の場合は署名かISBN、論文の場合はDOIか論文がDOIが含まれたURLか論文が掲載されているJ-STAGEのページのURL、Webサイトの場合はURLを入力することで、情報を取得できる。
+- 書式と言語を選んで、参考文献を作成できる。
+- リストに追加して、一括での出力も可能
+- テキストかBibTeXで出力形式を選べる。
+- ファイルとしてダウンロードすることも、クリップボードにコピーすることも可能。
+
+## 工夫した点
+- ページやボタンをなるべく減らし、簡素なデザインになるように心がけた。
+- LaTeXで文章を書いている際に利用しやすいように、BibTeXでも出力できるようにした。
+- 自分で作成した形式のほかに、ハーバート方式など論文で使用する方式も選択できるようにした。
+- 英語の文献と日本語の文献どちらにも対応するようにした。
+
+## 学んだこと
+- Cloudeflareで初めて環境変数を設定した。APIを利用するサービスを公開する際に、どのような設定をすればいいかを学んだ。\
+- Codexを活用して作成した。見た目はきれいなアプリであるが、動作を確認すると想定道理に動かないことが多かった。本番環境でのテストをしっかりする必要性を感じた。
