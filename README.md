@@ -13,20 +13,20 @@ bun run dev
 
 開発サーバーは既定で `http://localhost:4321` で開けます。
 
-| コマンド | 用途 |
-| --- | --- |
-| `bun run dev` | 開発サーバーを起動する |
-| `bun run build` | 本番用の静的ファイルを `dist/` に生成する |
-| `bun run preview` | ビルド済みのサイトをローカルで確認する |
+| コマンド          | 用途                                      |
+| ----------------- | ----------------------------------------- |
+| `bun run dev`     | 開発サーバーを起動する                    |
+| `bun run build`   | 本番用の静的ファイルを `dist/` に生成する |
+| `bun run preview` | ビルド済みのサイトをローカルで確認する    |
 
 ## 記事・作品・お知らせの追加
 
-| コンテンツ | 保存先 | テンプレート |
-| --- | --- | --- |
-| ブログ記事 | `src/content/posts/` | [post.mdx](src/templates/post.mdx) |
-| AtCoder参加記 | `src/content/posts/` | [atcoder.mdx](src/templates/atcoder.mdx) |
-| 作品・研究発表 | `src/content/works/` | [work.mdx](src/templates/work.mdx) |
-| お知らせ | `src/content/news/` | [news.mdx](src/templates/news.mdx) |
+| コンテンツ     | 保存先               | テンプレート                             |
+| -------------- | -------------------- | ---------------------------------------- |
+| ブログ記事     | `src/content/posts/` | [post.mdx](src/templates/post.mdx)       |
+| AtCoder参加記  | `src/content/posts/` | [atcoder.mdx](src/templates/atcoder.mdx) |
+| 作品・研究発表 | `src/content/works/` | [work.mdx](src/templates/work.mdx)       |
+| お知らせ       | `src/content/news/`  | [news.mdx](src/templates/news.mdx)       |
 
 テンプレートを保存先にコピーし、冒頭の `title`、`pubDate`、`description` などを設定します。ブログ記事のカテゴリには `janre` を指定します。設定項目の定義は [src/content/config.ts](src/content/config.ts) にあります。
 
@@ -57,11 +57,11 @@ YouTube 動画を紹介する場合は、`youtubeId` に動画 URL の `v` パ�
 
 ## 主なディレクトリ
 
-| パス | 内容 |
-| --- | --- |
-| `src/pages/` | トップページ、ブログ一覧、記事詳細、RSS などのルート |
-| `src/content/` | ブログ記事・作品・お知らせの本文とスキーマ |
-| `src/components/`・`src/layouts/` | 共通コンポーネントとページのレイアウト |
-| `src/data/` | Favorites と写真ギャラリーのデータ |
-| `src/lib/ogp/` | ブログ記事の OGP 画像生成 |
-| `public/` | 画像や発表資料の PDF などの静的ファイル |
+| パス                              | 内容                                                 |
+| --------------------------------- | ---------------------------------------------------- |
+| `src/pages/`                      | トップページ、ブログ一覧、記事詳細、RSS などのルート |
+| `src/content/`                    | ブログ記事・作品・お知らせの本文とスキーマ           |
+| `src/components/`・`src/layouts/` | 共通コンポーネントとページのレイアウト               |
+| `src/data/`                       | Favorites と写真ギャラリーのデータ                   |
+| `src/lib/ogp/`                    | ブログ記事の OGP 画像生成                            |
+| `public/`                         | 画像や発表資料の PDF などの静的ファイル              |

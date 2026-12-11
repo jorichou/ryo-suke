@@ -1,21 +1,19 @@
 ---
-title: 'ブログ記事のサムネイルテンプレートを作成しました'
+title: "ブログ記事のサムネイルテンプレートを作成しました"
 pubDate: 2026-12-05
-description: '記事のタイトルとジャンルに合わせて、ブログのサムネイル画像を自動生成するようにしました。'
-author: 'Ryosuke'
-tags: ["サムネイル", "ブログ","OGP画像"]
+description: "記事のタイトルとジャンルに合わせて、ブログのサムネイル画像を自動生成するようにしました。"
+author: "Ryosuke"
+tags: ["サムネイル", "ブログ", "OGP画像"]
 draft: false
 ---
 
-import ImageFrame from '../../components/ImageFrame.astro';
+import ImageFrame from "../../components/ImageFrame.astro";
 
 ブログ記事用のサムネイルテンプレートを新しく作りました。サムネイルを個別に設定していない記事には、このテンプレートを使って画像を自動生成します。
 
-<ImageFrame 
-    src="/images/news/news-4/blog_samnail_example.png"
-    alt="新しいブログ記事のサムネイル例。左側に記事タイトル、右側にジャンルのアイコンを配置しています。"
- />
+<ImageFrame
+  src="/images/news/news-4/blog_samnail_example.png"
+  alt="新しいブログ記事のサムネイル例。左側に記事タイトル、右側にジャンルのアイコンを配置しています。"
+/>
 
 左側に入る記事タイトルと、右側に入るジャンルのアイコンは、記事ごとに変わります。自動生成した画像は、記事一覧や記事ページのほか、SNSで記事をシェアしたときのプレビュー画像（OGP画像）にも使っています。
-
-

@@ -1,12 +1,12 @@
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
-import sharp from 'sharp';
-import { ogpVariants, type OgpVariant } from './variants';
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import sharp from "sharp";
+import { ogpVariants, type OgpVariant } from "./variants";
 
-const paper = '#FFF9F6';
-const ink = '#212121';
-const accent = '#E86B79';
-const fontfile = resolve('src/lib/ogp/NotoSansJP-Bold.ttf');
+const paper = "#FFF9F6";
+const ink = "#212121";
+const accent = "#E86B79";
+const fontfile = resolve("src/lib/ogp/NotoSansJP-Bold.ttf");
 
 // The artwork uses square-master coordinates. Shorter variants show its central rows.
 const layout = {
@@ -22,15 +22,15 @@ const layout = {
 };
 
 const assetIcons = {
-  atcoder: 'images/action-icon/SolarCupBold-white.svg',
-  research: 'images/action-icon/HealthiconsIntegratedDataAndResearch24px.svg',
-  code: 'images/action-icon/MaterialSymbolsCodeXml.svg',
-  figma: 'images/skill-icon/Figma-logo.svg',
-  python: 'images/skill-icon/Python-logo-notext.svg',
-  wrench: 'images/action-icon/MaterialSymbolsConstruction.svg',
+  atcoder: "images/action-icon/SolarCupBold-white.svg",
+  research: "images/action-icon/HealthiconsIntegratedDataAndResearch24px.svg",
+  code: "images/action-icon/MaterialSymbolsCodeXml.svg",
+  figma: "images/skill-icon/Figma-logo.svg",
+  python: "images/skill-icon/Python-logo-notext.svg",
+  wrench: "images/action-icon/MaterialSymbolsConstruction.svg",
 } as const;
 
-export type OgpIcon = keyof typeof assetIcons | 'tools';
+export type OgpIcon = keyof typeof assetIcons | "tools";
 
 const toolsIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96">
   <g fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
@@ -41,35 +41,59 @@ const toolsIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" w
 
 function iconForGenre(genre: string): OgpIcon {
   switch (genre.trim().toLowerCase()) {
-    case 'atcoder': return 'atcoder';
-    case 'research': return 'research';
-    case 'programming': return 'code';
-    case 'tool': return 'wrench';
-    default: return 'tools';
+    case "atcoder":
+      return "atcoder";
+    case "research":
+      return "research";
+    case "programming":
+      return "code";
+    case "tool":
+      return "wrench";
+    default:
+      return "tools";
   }
 }
 
 async function renderIcon(icon: OgpIcon) {
-  const source = icon === 'tools' ? toolsIcon : await readFile(resolve('public', assetIcons[icon]), 'utf8');
-  const whiteIcon = source.replaceAll('currentColor', '#FFFFFF');
-  return sharp(Buffer.from(whiteIcon)).resize(88, 88, { fit: 'contain', background: '#00000000' }).png().toBuffer();
+  const source =
+    icon === "tools"
+      ? toolsIcon
+      : await readFile(resolve("public", assetIcons[icon]), "utf8");
+  const whiteIcon = source.replaceAll("currentColor", "#FFFFFF");
+  return sharp(Buffer.from(whiteIcon))
+    .resize(88, 88, { fit: "contain", background: "#00000000" })
+    .png()
+    .toBuffer();
 }
 
 function escapeMarkup(text: string) {
-  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
 }
 
 async function renderTitle(title: string, width: number, height: number) {
-  const segmenter = new Intl.Segmenter('ja', { granularity: 'grapheme' });
-  const glyphs = Array.from(segmenter.segment(title.trim() || 'ブログ記事'), ({ segment }) => segment);
-  const prefix = (length: number) => glyphs.slice(0, length).join('') + (length < glyphs.length ? '…' : '');
-  const render = (value: string, size: number) => sharp({
-    text: {
-      text: `<span foreground="${ink}">${escapeMarkup(value)}</span>`,
-      font: `Noto Sans JP Bold ${size}`,
-      fontfile, width, rgba: true, wrap: 'word-char',
-    },
-  }).png().toBuffer({ resolveWithObject: true });
+  const segmenter = new Intl.Segmenter("ja", { granularity: "grapheme" });
+  const glyphs = Array.from(
+    segmenter.segment(title.trim() || "ブログ記事"),
+    ({ segment }) => segment,
+  );
+  const prefix = (length: number) =>
+    glyphs.slice(0, length).join("") + (length < glyphs.length ? "…" : "");
+  const render = (value: string, size: number) =>
+    sharp({
+      text: {
+        text: `<span foreground="${ink}">${escapeMarkup(value)}</span>`,
+        font: `Noto Sans JP Bold ${size}`,
+        fontfile,
+        width,
+        rgba: true,
+        wrap: "word-char",
+      },
+    })
+      .png()
+      .toBuffer({ resolveWithObject: true });
 
   const limit = Math.min(glyphs.length, 512);
   const value = prefix(limit);
@@ -80,7 +104,7 @@ async function renderTitle(title: string, width: number, height: number) {
 
   // Keep unusually long titles legible and crop only the text in the image.
   // The full article title remains available in the page and sharing metadata.
-  let best = await render('…', 32);
+  let best = await render("…", 32);
   let lo = 1;
   let hi = limit - 1;
   while (lo <= hi) {
@@ -96,23 +120,49 @@ async function renderTitle(title: string, width: number, height: number) {
   return best;
 }
 
-export async function renderOgp(variant: OgpVariant, title: string, genre: string, icon?: OgpIcon) {
+export async function renderOgp(
+  variant: OgpVariant,
+  title: string,
+  genre: string,
+  icon?: OgpIcon,
+) {
   const { width, height } = ogpVariants[variant];
-  const { left, logoY, iconX, iconY, iconRadius, titleY, titleWidth, titleHeight, ruleY } = layout;
+  const {
+    left,
+    logoY,
+    iconX,
+    iconY,
+    iconRadius,
+    titleY,
+    titleWidth,
+    titleHeight,
+    ruleY,
+  } = layout;
   const cropTop = (ogpVariants.square.height - height) / 2;
-  const frame = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+  const frame =
+    Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
     <rect width="${width}" height="${height}" fill="${paper}"/>
     <circle cx="${iconX}" cy="${iconY - cropTop}" r="${iconRadius}" fill="${accent}"/>
     <rect x="${left}" y="${ruleY - cropTop}" width="84" height="6" rx="3" fill="${accent}"/>
   </svg>`);
   const [logo, glyph, label] = await Promise.all([
-    sharp(await readFile(resolve('public/izuchi-logo2.svg'))).resize(68, 68).png().toBuffer(),
+    sharp(await readFile(resolve("public/izuchi-logo2.svg")))
+      .resize(68, 68)
+      .png()
+      .toBuffer(),
     renderIcon(icon ?? iconForGenre(genre)),
     renderTitle(title, titleWidth, titleHeight),
   ]);
-  return sharp(frame).composite([
-    { input: logo, left, top: logoY - cropTop },
-    { input: glyph, left: iconX - 44, top: iconY - cropTop - 44 },
-    { input: label.data, left, top: titleY - cropTop - Math.round(label.info.height / 2) },
-  ]).png().toBuffer();
+  return sharp(frame)
+    .composite([
+      { input: logo, left, top: logoY - cropTop },
+      { input: glyph, left: iconX - 44, top: iconY - cropTop - 44 },
+      {
+        input: label.data,
+        left,
+        top: titleY - cropTop - Math.round(label.info.height / 2),
+      },
+    ])
+    .png()
+    .toBuffer();
 }

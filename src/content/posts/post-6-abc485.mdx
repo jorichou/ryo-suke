@@ -1,55 +1,60 @@
 ---
-title: '【AtCoder参加記】ABC485'
+title: "【AtCoder参加記】ABC485"
 pubDate: 2026-11-28
-description: 'ABC485に参加しました。'
-author: 'Ryosuke'
+description: "ABC485に参加しました。"
+author: "Ryosuke"
 image:
-    url: '/images/posts/atcoder-joinlog-head.png'
-    alt: 'AtCoder参加記タイトル画像'
+  url: "/images/posts/atcoder-joinlog-head.png"
+  alt: "AtCoder参加記タイトル画像"
 tags: ["AtCoder", "ABC485", "ABC", "AtCoder Beginner Contest", "AtCoder参加記"]
 janre: "AtCoder"
 draft: false
 ---
 
 ## はじめに
+
 [ABC485](https://atcoder.jp/contests/abc485)に参加しました。右手の親指を捻挫してしまい、タイピングがしづらい状態でしたが、なんとか問題を解くことができました。ホントに怪我には気を付けないと....。
 
 ## 結果
-| 順位 | レーティング変動 | 点数 | パフォーマンス |
-| :--- | :--- | :--- | :--- |
-| 6412位 | -3 | 600点 | 472 |
 
+| 順位   | レーティング変動 | 点数  | パフォーマンス |
+| :----- | :--------------- | :---- | :------------- |
+| 6412位 | -3               | 600点 | 472            |
 
-|問題|タイム|言語|
-|:---|:---|:---|
-|A|1:22|Python|
-|B|10:02|Python|
-|C|97:14|Python|
-|D|-|---|
-|E|-|---|
-|F|-|---|
-|G|-|---|
+| 問題 | タイム | 言語   |
+| :--- | :----- | :----- |
+| A    | 1:22   | Python |
+| B    | 10:02  | Python |
+| C    | 97:14  | Python |
+| D    | -      | ---    |
+| E    | -      | ---    |
+| F    | -      | ---    |
+| G    | -      | ---    |
 
 ## 問題
+
 ### A問題
+
 数直線上に点 $A$ と $B$ があり、自分から見て $A$ と $B$ が同じ方向になるかを答える問題です。自分がいる座標が $0$ であるので、$A$ と $B$ の掛け算を行い正だったらYes、負だったらNoとなります。
 
 [解答](https://github.com/jorichou/atcoder/blob/main/solutions/ABC/ABC485/A/01.py)
 
 ### B問題
+
 一行ずつチェックしていきます。行全体が×なら蛇口、一つだけ×だったら配水管が詰まっているので、該当の番号を出力します。
 
 [解答](https://github.com/jorichou/atcoder/blob/main/solutions/ABC/ABC485/B/01.py)
 
 ### C問題
+
 最も近くにある異なる色のボールまでの距離を求める問題です。最初は異なる色のボールまでの距離を十分大きな数で初期化しておき、左側にある異なる色のボールまでの最短距離を求めた配列と右側にある異なる色のボールまでの最短距離を求めた配列を作ります。両者を比較して値が小さいを方を回答として採用します。
 
 [解答](https://github.com/jorichou/atcoder/blob/main/solutions/ABC/ABC485/C/01.py)
 
 ### D問題以降
+
 時間がなくて解くことができませんでした。
 
-
-
 ## 感想
+
 久しぶりに3完ができたのはよかったのですが、C問題に時間をかけすぎてレートは下がってしまいました。正直、もう少し早く解法を思いつくことはできたはずなので、しっかり精進していきたいです！

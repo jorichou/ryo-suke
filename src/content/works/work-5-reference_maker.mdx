@@ -1,30 +1,32 @@
 ---
-title: 'Reference Maker'
+title: "Reference Maker"
 pubDate: 2026-12-06
-description: '参考文献を作成するアプリです。'
-author: 'Ryosuke'
+description: "参考文献を作成するアプリです。"
+author: "Ryosuke"
 image:
-    url: '/images/works/work-5/reference_maker_samnail.webp'
-    alt: '作品のスクリーンショット'
+  url: "/images/works/work-5/reference_maker_samnail.webp"
+  alt: "作品のスクリーンショット"
 tags: ["参考文献", "TypeScript"]
 type: "Wep App"
 year: "2026"
 role: "All"
 source:
-    url: "https://github.com/jorichou/reference_maker"
-    label: "GitHub"
+  url: "https://github.com/jorichou/reference_maker"
+  label: "GitHub"
 link:
-    url: "https://reference-maker.ryo-suke.org"
-    label: "Reference Maker"
+  url: "https://reference-maker.ryo-suke.org"
+  label: "Reference Maker"
 draft: false
 ---
 
-import LinkCard from '../../components/LinkCard.astro'
+import LinkCard from "../../components/LinkCard.astro";
 
 ## 概要
+
 大学の課題レポートを書いていると、参考文献を指定された書式で書かなければいけないときがあります。参照した文献が多いと、著者名やタイトルなどの情報を一件ずつ書式に合わせて整えるのが大変だと感じました。そこで、文献のURLなどを入力すると、選択した書式で参考文献を作成できるWebアプリを作成しました。
 
 以下のアプリを参考にしました。
+
 <LinkCard url="https://itou-daiki.github.io/reference-supporter/" />
 
 ## 主な機能 / 特徴
@@ -42,11 +44,13 @@ import LinkCard from '../../components/LinkCard.astro'
 登録した文献はブラウザに保存され、課題やレポートごとにリストを分けて管理できます。参考文献は1件ずつ、またはリストでまとめて、プレーンテキストかBibTeX形式で出力できます。クリップボードへのコピーとファイルのダウンロードに対応しているので、レポートに貼り付けたり、LaTeX用の `.bib` ファイルとして使ったりできます。
 
 ## 工夫した点
+
 画面やボタンの数を抑え、作業中のページの行き来ががなるべく少なくなるようなデザインを心がけました。
 
 授業やレポートによって指定される書式が異なる場合を想定して、ハーバート方式やIEEE形式など複数の書式を用意し、独自の書式も作成できるようにしました。また、LaTeXでレポートや論文を書く場合でも利用しやすいように、BibTeX形式での出力にも対応しました。
 
 ## 学んだこと
+
 Codexと対話しながら仕様を整理し、実装を任せました。動作を確認すると、ローカルホストでは参考文献の情報を取得できるのに本番環境ではできないなど、想定通りに動かないことがありました。この経験から、本番環境で実際に操作し、データのやり取りや表示が想定通りに行われているかを確認する大切さを学びました。
 
 Google BooksのAPIを使用するため、Cloudeflareで初めて環境変数の設定をしました。外部APIを利用するアプリを公開する際に、本番環境でどのような設定をすればいいかを学びました。
