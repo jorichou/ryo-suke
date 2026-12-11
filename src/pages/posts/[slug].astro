@@ -1,33 +1,42 @@
 ---
-import { getCollection } from 'astro:content';
-import type { CollectionEntry } from 'astro:content';
-import { isPublicImageUrl, ogpImagePath, ogpVariants } from '../../lib/ogp/variants';
-import MarkdownPostLayout from '../../layouts/MarkdownPostLayout.astro';
+import { getCollection } from "astro:content";
+import type { CollectionEntry } from "astro:content";
+import {
+    getPostShareImage,
+    ogpImagePath,
+    ogpVariants,
+} from "../../lib/ogp/variants";
+import MarkdownPostLayout from "../../layouts/MarkdownPostLayout.astro";
 
 export async function getStaticPaths() {
-  const allPosts = await getCollection('posts');
-  // Filter out drafts in production
-  const activePosts = allPosts.filter((entry: CollectionEntry<'posts'>) => !import.meta.env.PROD || !entry.data.draft);
-  return activePosts.map((entry: CollectionEntry<'posts'>) => ({
-    params: { slug: entry.slug },
-    props: { entry },
-  }));
+    const allPosts = await getCollection("posts");
+    // Filter out drafts in production
+    const activePosts = allPosts.filter(
+        (entry: CollectionEntry<"posts">) =>
+            !import.meta.env.PROD || !entry.data.draft,
+    );
+    return activePosts.map((entry: CollectionEntry<"posts">) => ({
+        params: { slug: entry.slug },
+        props: { entry },
+    }));
 }
 
-const { entry } = Astro.props as { entry: CollectionEntry<'posts'> };
+const { entry } = Astro.props as { entry: CollectionEntry<"posts"> };
 const { Content, headings } = await entry.render();
 const customImage = entry.data.image?.url ? entry.data.image : undefined;
 const headerImage = customImage ?? {
-  url: ogpImagePath(entry.slug, 'wide'),
-  alt: entry.data.title,
-  ...ogpVariants.wide,
+    url: ogpImagePath(entry.slug, "wide"),
+    alt: entry.data.title,
+    ...ogpVariants.wide,
 };
-const shareImage = customImage && !isPublicImageUrl(customImage.url) ? customImage : {
-  url: ogpImagePath(entry.slug, 'square'),
-  alt: customImage?.alt ?? entry.data.title,
-  ...ogpVariants.square,
-};
+const shareImage = getPostShareImage(entry.slug, entry.data);
 ---
-<MarkdownPostLayout frontmatter={entry.data} headings={headings} headerImage={headerImage} shareImage={shareImage}>
-  <Content />
+
+<MarkdownPostLayout
+    frontmatter={entry.data}
+    headings={headings}
+    headerImage={headerImage}
+    shareImage={shareImage}
+>
+    <Content />
 </MarkdownPostLayout>

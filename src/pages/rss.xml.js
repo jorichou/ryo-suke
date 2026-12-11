@@ -1,49 +1,55 @@
-import rss from '@astrojs/rss';
-import { getCollection } from 'astro:content';
+import rss from "@astrojs/rss";
+import { getCollection } from "astro:content";
+import { getPostShareImage, resolveOgpImageUrl } from "../lib/ogp/variants";
 
 export async function GET(context) {
-  const [allPosts, allNews, allWorks] = await Promise.all([
-    getCollection('posts'),
-    getCollection('news'),
-    getCollection('works'),
-  ]);
-  const isPublished = item => !import.meta.env.PROD || !item.data.draft;
-  const posts = allPosts.filter(isPublished);
-  const news = allNews.filter(isPublished);
-  const works = allWorks.filter(isPublished);
+    const [allPosts, allNews, allWorks] = await Promise.all([
+        getCollection("posts"),
+        getCollection("news"),
+        getCollection("works"),
+    ]);
+    const isPublished = (item) => !import.meta.env.PROD || !item.data.draft;
+    const posts = allPosts.filter(isPublished);
+    const news = allNews.filter(isPublished);
+    const works = allWorks.filter(isPublished);
 
-  // Map each collection to RSS items
-  const postItems = posts.map(item => ({
-    title: item.data.title,
-    pubDate: item.data.pubDate,
-    description: item.data.description || '',
-    link: `/posts/${item.slug}/`,
-  }));
+    function toRssItem(section, item, image = item.data.image) {
+        const link = `/${section}/${item.slug}/`;
+        const thumbnailUrl = resolveOgpImageUrl(
+            image?.url,
+            new URL(link, context.site),
+        );
+        const escapedUrl = thumbnailUrl
+            .replaceAll("&", "&amp;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("<", "&lt;");
 
-  const newsItems = news.map(item => ({
-    title: item.data.title,
-    pubDate: item.data.pubDate,
-    description: item.data.description || '',
-    link: `/news/${item.slug}/`,
-  }));
+        return {
+            title: item.data.title,
+            pubDate: item.data.pubDate,
+            description: item.data.description || "",
+            link,
+            customData: `<media:thumbnail url="${escapedUrl}" />`,
+        };
+    }
 
-  const workItems = works.map(item => ({
-    title: item.data.title,
-    pubDate: item.data.pubDate,
-    description: item.data.description || '',
-    link: `/works/${item.slug}/`,
-  }));
+    const postItems = posts.map((item) =>
+        toRssItem("posts", item, getPostShareImage(item.slug, item.data)),
+    );
+    const newsItems = news.map((item) => toRssItem("news", item));
+    const workItems = works.map((item) => toRssItem("works", item));
 
-  // Combine and sort by date descending
-  const rssItems = [...postItems, ...newsItems, ...workItems].sort(
-    (a, b) => b.pubDate.valueOf() - a.pubDate.valueOf()
-  );
+    // Combine and sort by date descending
+    const rssItems = [...postItems, ...newsItems, ...workItems].sort(
+        (a, b) => b.pubDate.valueOf() - a.pubDate.valueOf(),
+    );
 
-  return rss({
-    title: 'Ryosuke',
-    description: 'Portfolio for Ryosuke',
-    site: context.site,
-    items: rssItems,
-    customData: `<language>ja-jp</language>`,
-  });
+    return rss({
+        title: "Ryosuke",
+        description: "Portfolio for Ryosuke",
+        site: context.site,
+        items: rssItems,
+        xmlns: { media: "http://search.yahoo.com/mrss/" },
+        customData: `<language>ja-jp</language>`,
+    });
 }
