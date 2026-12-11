@@ -1,10 +1,7 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { getCollection } from "astro:content";
 import { renderOgp, type OgpIcon } from "../../lib/ogp/render";
-import {
-  ogpVariants,
-  type OgpVariant,
-} from "../../lib/ogp/variants";
+import { ogpVariants, type OgpVariant } from "../../lib/ogp/variants";
 
 export const prerender = true;
 
@@ -15,7 +12,9 @@ export const getStaticPaths = (async () => {
   );
   const generatedVariants = Object.keys(ogpVariants) as OgpVariant[];
   return posts.flatMap(({ slug, data }) => {
-    const variants: OgpVariant[] = data.image?.url ? ["square"] : generatedVariants;
+    const variants: OgpVariant[] = data.image?.url
+      ? ["square"]
+      : generatedVariants;
     return variants.map((variant) => ({
       params: { image: `${slug}/${variant}` },
       props: {

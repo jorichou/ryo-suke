@@ -12,6 +12,7 @@ const titleWidth = 630;
 const titleHeight = 236;
 
 const competitionIcon = "images/action-icon/SolarCupBold-white.svg";
+const lifeIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Vadivam by Praveen Juge - https://github.com/praveenjuge/vadivam/blob/main/LICENSE --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 10h14v4.2c0 2.38 0 3.57-.463 4.48a4.25 4.25 0 0 1-1.857 1.857c-.91.463-2.1.463-4.48.463h-.4c-2.38 0-3.57 0-4.48-.463a4.25 4.25 0 0 1-1.857-1.857C3 17.77 3 16.58 3 14.2Z"/><path d="M17 12h1a3 3 0 0 1 0 6h-1.212M5.5 3c-.9.7-.9 1.05 0 1.75s.9 1.05 0 1.75M10 3c-.9.7-.9 1.05 0 1.75s.9 1.05 0 1.75M14.5 3c-.9.7-.9 1.05 0 1.75s.9 1.05 0 1.75"/></g></svg>`;
 const assetIcons = {
   atcoder: competitionIcon,
   competition: competitionIcon,
@@ -20,6 +21,7 @@ const assetIcons = {
   figma: "images/skill-icon/Figma-logo.svg",
   python: "images/skill-icon/Python-logo-notext.svg",
   wrench: "images/action-icon/MaterialSymbolsConstruction.svg",
+  coffee: lifeIcon,
 } as const;
 
 export type OgpIcon = keyof typeof assetIcons | "tools";
@@ -41,6 +43,8 @@ function iconForGenre(genre: string): OgpIcon {
       return "code";
     case "tool":
       return "wrench";
+    case "life":
+      return "coffee";
     default:
       return "tools";
   }
@@ -50,7 +54,9 @@ async function renderIcon(icon: OgpIcon) {
   const source =
     icon === "tools"
       ? toolsIcon
-      : await readFile(resolve("public", assetIcons[icon]), "utf8");
+      : icon === "coffee"
+        ? lifeIcon
+        : await readFile(resolve("public", assetIcons[icon]), "utf8");
   const whiteIcon = source.replaceAll("currentColor", "#FFFFFF");
   return sharp(Buffer.from(whiteIcon))
     .resize(40, 40, { fit: "contain", background: "#00000000" })
@@ -68,7 +74,11 @@ function escapeMarkup(text: string) {
 function renderText(
   value: string,
   size: number,
-  { color = ink, weight = "Bold", width }: {
+  {
+    color = ink,
+    weight = "Bold",
+    width,
+  }: {
     color?: string;
     weight?: "Regular" | "Medium" | "Bold";
     width?: number;
@@ -84,12 +94,16 @@ function renderText(
       align: "centre",
       wrap: "word-char",
     },
-  }).png().toBuffer({ resolveWithObject: true });
+  })
+    .png()
+    .toBuffer({ resolveWithObject: true });
 }
 
 async function renderTitle(title: string) {
   const segmenter = new Intl.Segmenter("ja", { granularity: "grapheme" });
-  const valueWithSeriesBreak = title.trim().replace(/^(【[^】]+】) *(?=\S)/u, "$1\n");
+  const valueWithSeriesBreak = title
+    .trim()
+    .replace(/^(【[^】]+】) *(?=\S)/u, "$1\n");
   const glyphs = Array.from(
     segmenter.segment(valueWithSeriesBreak || "ブログ記事"),
     ({ segment }) => segment,
@@ -129,7 +143,8 @@ async function renderTitle(title: string) {
 async function renderGenre(genre: string) {
   const name = genre.trim().replace(/\s+/g, " ") || "Blog";
   const characters = Array.from(name);
-  const label = characters.length > 24 ? characters.slice(0, 23).join("") + "…" : name;
+  const label =
+    characters.length > 24 ? characters.slice(0, 23).join("") + "…" : name;
   const image = await renderText(label, 32, { color: "#FFFFFF" });
   if (image.info.width <= 430 && image.info.height <= 39) return image;
   return sharp(image.data)
@@ -160,34 +175,62 @@ export async function renderOgp(
     renderText("ryo-suke.org", 28, { color: "#6E6E6E", weight: "Regular" }),
   ]);
   const glyphSize = await sharp(glyph).metadata();
-  const badgeWidth = Math.max(247, glyphSize.width + 14 + category.info.width + 56);
+  const badgeWidth = Math.max(
+    247,
+    glyphSize.width + 14 + category.info.width + 56,
+  );
   const badgeLeft = Math.floor((width - badgeWidth) / 2);
-  const badgeContentLeft = Math.floor((width - glyphSize.width - 14 - category.info.width) / 2);
+  const badgeContentLeft = Math.floor(
+    (width - glyphSize.width - 14 - category.info.width) / 2,
+  );
   const logoWidth = 56;
   const logoGap = 17;
   const domainGap = 19;
-  const signatureWidth = logoWidth + logoGap + siteName.info.width + domainGap + domain.info.width;
+  const signatureWidth =
+    logoWidth + logoGap + siteName.info.width + domainGap + domain.info.width;
   const signatureLeft = Math.round((width - signatureWidth) / 2);
   const siteNameLeft = signatureLeft + logoWidth + logoGap;
   const domainLeft = siteNameLeft + siteName.info.width + domainGap;
   const centeredTop = (center: number, elementHeight: number) =>
     offsetY + Math.round(center - elementHeight / 2);
-  const frame = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+  const frame =
+    Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
     <rect width="${width}" height="${height}" fill="${paper}"/>
     <rect x="${badgeLeft}" y="${71 + offsetY}" width="${badgeWidth}" height="59" rx="29.5" fill="${accent}"/>
   </svg>`);
-  const logoRing = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56">
+  const logoRing =
+    Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56">
     <circle cx="28" cy="28" r="27.5" fill="none" stroke="#FFFFFF"/>
   </svg>`);
   return sharp(frame)
     .composite([
-      { input: glyph, left: badgeContentLeft, top: centeredTop(101, glyphSize.height) },
-      { input: category.data, left: badgeContentLeft + glyphSize.width + 14, top: centeredTop(101, category.info.height) },
-      { input: label.data, left: Math.floor((width - label.info.width) / 2), top: centeredTop(315, label.info.height) },
+      {
+        input: glyph,
+        left: badgeContentLeft,
+        top: centeredTop(101, glyphSize.height),
+      },
+      {
+        input: category.data,
+        left: badgeContentLeft + glyphSize.width + 14,
+        top: centeredTop(101, category.info.height),
+      },
+      {
+        input: label.data,
+        left: Math.floor((width - label.info.width) / 2),
+        top: centeredTop(315, label.info.height),
+      },
       { input: logo, left: signatureLeft, top: 519 + offsetY },
       { input: logoRing, left: signatureLeft, top: 519 + offsetY },
-      { input: siteName.data, left: siteNameLeft, top: centeredTop(549, siteName.info.height) },
-      { input: domain.data, left: domainLeft, top: centeredTop(549, domain.info.height) },
+      {
+        input: siteName.data,
+        left: siteNameLeft,
+        top: centeredTop(549, siteName.info.height),
+      },
+      {
+        input: domain.data,
+        left: domainLeft,
+        top: centeredTop(549, domain.info.height),
+      },
     ])
     .png()
     .toBuffer();
