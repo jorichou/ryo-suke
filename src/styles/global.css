@@ -14,7 +14,8 @@
 }
 
 html {
-    background-color: #f5f5f5;
+    background-color: var(--main-color-white);
+    transition: background-color 0.3s ease, color 0.3s ease;
     font-family: 'Noto Sans JP', sans-serif;
 }
 
@@ -40,27 +41,31 @@ main {
 
 h1 {
     margin: 1rem 0;
-    color: #e86b79;
+    color: var(--theme-color);
     font-size: 2.5rem;
     font-weight: var(--font-weight-semibold);
 }
 
 h2, h3, h4, h5, h6, y {
-    color: #212121;
+    color: var(--main-color-black);
 }
 
 p {
-    color: #212121;
+    color: var(--main-color-black);
     font-weight: var(--font-weight-normal);
     /*margin: 10px 0;*/
 }
 
 a {
-    color: #e86b79;
+    color: var(--theme-color);
     text-decoration: solid underline;
 }
 
-html.dark a {
+h1, h2, h3, h4, h5, h6, p, a, .chapter-title {
+    transition: color 0.3s ease;
+}
+
+html.dark h1, html.dark a {
     color: var(--theme-color-dark);
 }
 
@@ -91,21 +96,22 @@ html.dark a {
 
 .chapter-title {
     font-family: var(--font-family-en);
-    color: #e86b79;
+    color: var(--theme-color);
     font-weight: 600;
 }
 
-/* html.dark .chapter-title {
+html.dark .chapter-title {
     color: var(--theme-color-dark);
-} */
+}
 
 .title-rubi {
-    color: #e86b79;
+    color: var(--theme-color);
     font-weight: 400;
 }
 
 .under-chapter-title-line {
-    border-top: solid #212121 1px;
+    border-top: solid var(--main-color-black) 1px;
+    transition: border-color 0.3s ease;
 }
 
 .expanded {
@@ -189,20 +195,20 @@ html.dark a {
 
 
 html.dark {
-    background-color: #212121;
-    color: #fff;
+    background-color: var(--main-color-black);
+    color: var(--main-color-white);
 }
 
 .dark .nav-links a {
-    color: #fff;
+    color: var(--main-color-white);
 }
 
 html.dark header {
-    background-color: #212121;
+    background-color: var(--main-color-black);
 }
 
 html.dark .under-chapter-title-line {
-    border-color: #f5f5f5;
+    border-color: var(--main-color-white);
 }
 
 /* --- 目次スタイル --- */
@@ -246,11 +252,11 @@ html.dark .under-chapter-title-line {
 }
 
 .toc-item.active::before {
-    background-color: #e86b79; 
+    background-color: var(--theme-color);
 }
 
 .toc-item.active a {
-    color: #e86b79; /* Active text color */
+    color: var(--theme-color); /* Active text color */
 }
 
 .toc-item a {
@@ -265,7 +271,7 @@ html.dark .under-chapter-title-line {
 
 .toc-item a:hover,
 .toc-item a:focus {
-    color: #e86b79;
+    color: var(--theme-color);
 }
 
 .toc-depth-3 {
@@ -304,6 +310,7 @@ html.dark .under-chapter-title-line {
 
 .about-container {
     background-color: #d9d9d9;
+    transition: background-color 0.3s ease;
     display: grid;
     justify-items: center;
     padding: 4rem 0;
@@ -325,7 +332,7 @@ html.dark .about-container {
 .dev-name {
     box-sizing: border-box;
     font-size: 1.8rem;
-    color: #212121;
+    color: var(--main-color-black);
     font-weight: 600;
     margin: 0;
     border: 0;
@@ -380,23 +387,23 @@ html.dark .about-container {
 
 .tag {
     margin: 0 1rem 1rem 0;
-    border: solid #212121 1px;
+    border: solid var(--main-color-black) 1px;
     border-radius: 100px;
     padding: .3rem .7rem;
     font-size: 1rem;
     font-weight: 400;
     font-family: var(--font-family-en);
-    background-color: #f5f5f5;
-    color: #212121;
+    background-color: var(--main-color-white);
+    color: var(--main-color-black);
     cursor: pointer;
     transition: all 0.3s ease;
     min-width: 3.5rem;
 }
 
 html.dark .tag {
-    border: solid #f5f5f5 1px;
-    background-color: #212121;
-    color: #f5f5f5;
+    border: solid var(--main-color-white) 1px;
+    background-color: var(--main-color-black);
+    color: var(--main-color-white);
 }
 
 .tag:hover, .tag.active, html.dark .tag:hover, html.dark .tag.active {

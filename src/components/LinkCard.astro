@@ -86,7 +86,7 @@ try {
         background-color: color-mix(in srgb, var(--link-surface) 95%, var(--link-accent));
         color: var(--main-color-black);
         text-decoration: none;
-        transition: background-color 0.2s ease, border-color 0.2s ease;
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     }
 
     .link-card + .link-card {
@@ -148,6 +148,7 @@ try {
         overflow-wrap: anywhere;
         color: color-mix(in srgb, currentColor 72%, var(--link-surface));
         font-size: 0.8rem;
+        transition: color 0.2s ease;
     }
 
     @media (max-width: 636px) {

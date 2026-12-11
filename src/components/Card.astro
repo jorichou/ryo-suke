@@ -48,7 +48,7 @@ const {itemIcon, itemName, itemDetail, invertOnDark = false} = Astro.props;
         width: 100%;
         aspect-ratio: 1 / 1;
         outline: 1.5px solid transparent;
-        transition: border-color 0.25s ease, outline 0.25s ease;
+        transition: background-color 0.25s ease, border-color 0.25s ease, outline 0.25s ease;
         /* aspect-ratio: 5 / 4; */
     }
 
@@ -99,6 +99,10 @@ const {itemIcon, itemName, itemDetail, invertOnDark = false} = Astro.props;
 
     html.dark .item-name p {
         color: var(--main-color-white);
+    }
+
+    .icon-img.invert-dark {
+        transition: filter 0.25s ease;
     }
 
     html.dark .icon-img.invert-dark {
