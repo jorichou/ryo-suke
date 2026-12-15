@@ -3,6 +3,7 @@ import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { resolveOgpImageUrl } from "../lib/ogp/variants";
+import { rssPath, siteName } from "../lib/site";
 
 const {
     pageTitle,
@@ -11,7 +12,7 @@ const {
     ogImage,
     twitterImage,
 } = Astro.props;
-const tabTitle = pageTitle === "Home" ? "Ryosuke" : `${pageTitle} | Ryosuke`;
+const tabTitle = pageTitle === "Home" ? siteName : `${pageTitle} | ${siteName}`;
 const siteUrl = Astro.site ?? new URL("https://ryo-suke.org");
 const pageUrl = new URL(Astro.url.pathname, siteUrl).href;
 const imageWidth = ogImage?.url ? ogImage.width : 1200;
@@ -27,6 +28,12 @@ const twitterImageAlt = twitterImage?.alt ?? ogImage?.alt;
     <head>
         <meta charset="utf-8" />
         <link rel="icon" type="image/png" href="/favicon-umekabuto.png" />
+        <link
+            rel="alternate"
+            type="application/rss+xml"
+            title={siteName}
+            href={new URL(rssPath, siteUrl).href}
+        />
         <meta name="viewport" content="width=device-width" />
         <meta name="generator" content={Astro.generator} />
         <script
@@ -37,7 +44,7 @@ const twitterImageAlt = twitterImage?.alt ?? ogImage?.alt;
         <meta name="description" content={description} />
         <link rel="canonical" href={pageUrl} />
         <meta property="og:type" content={ogType} />
-        <meta property="og:site_name" content="Ryo-suke.org" />
+        <meta property="og:site_name" content="Ryosuke" />
         <meta property="og:title" content={tabTitle} />
         <meta property="og:description" content={description} />
         <meta property="og:url" content={pageUrl} />
