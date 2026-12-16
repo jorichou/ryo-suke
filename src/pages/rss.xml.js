@@ -1,7 +1,7 @@
 import rss from "@astrojs/rss";
 import { getCollection } from "astro:content";
 import { getPostShareImage, resolveOgpImageUrl } from "../lib/ogp/variants";
-import { siteName } from "../lib/site";
+import { rssPath, siteName } from "../lib/site";
 
 export async function GET(context) {
     const [allPosts, allNews, allWorks] = await Promise.all([
@@ -45,16 +45,21 @@ export async function GET(context) {
         (a, b) => b.pubDate.valueOf() - a.pubDate.valueOf(),
     );
 
-    const feedImageUrl = new URL("/rss-icon.png", context.site).href;
+    const feedUrl = new URL(rssPath, context.site).href;
+    const feedImageUrl = new URL("/favicon.png", context.site).href;
 
     return rss({
         title: siteName,
         description: "Portfolio for Ryosuke",
         site: context.site,
         items: rssItems,
-        xmlns: { media: "http://search.yahoo.com/mrss/" },
+        xmlns: {
+            media: "http://search.yahoo.com/mrss/",
+            atom: "http://www.w3.org/2005/Atom",
+        },
         customData: `
       <language>ja-jp</language>
+      <atom:link href="${feedUrl}" rel="self" type="application/rss+xml" />
       <image>
         <url>${feedImageUrl}</url>
         <title>${siteName}</title>
