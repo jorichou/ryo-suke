@@ -10,28 +10,58 @@ if (!["http:", "https:"].includes(destination.protocol)) {
     throw new TypeError("LinkCard requires an HTTP or HTTPS URL");
 }
 
+const isYouTubeChannel =
+    /^(?:www\.|m\.)?youtube\.com$/.test(destination.hostname) &&
+    /^\/(?:@[^/]+|(?:channel|user|c)\/[^/]+)(?:\/|$)/.test(
+        destination.pathname,
+    );
+
 let title = destination.hostname;
 let image: string | undefined;
 
 try {
-    const response = await fetch(destination, { signal: AbortSignal.timeout(5000) });
-    if (response.ok && response.headers.get("content-type")?.includes("text/html")) {
+    const response = await fetch(destination, {
+        signal: AbortSignal.timeout(5000),
+    });
+    if (
+        response.ok &&
+        response.headers.get("content-type")?.includes("text/html")
+    ) {
         const document = parse(await response.text());
         const html = document.childNodes.find(
-            (node) => defaultTreeAdapter.isElementNode(node) && node.tagName === "html",
+            (node) =>
+                defaultTreeAdapter.isElementNode(node) &&
+                node.tagName === "html",
         );
-        const head = html && "childNodes" in html
-            ? html.childNodes.find((node) => defaultTreeAdapter.isElementNode(node) && node.tagName === "head")
-            : undefined;
+        // YouTube can place channel metadata directly under <body> instead of <head>.
+        const metadataNodes =
+            html && "childNodes" in html
+                ? html.childNodes.flatMap((node) => {
+                      if (!defaultTreeAdapter.isElementNode(node)) return [];
+                      if (node.tagName === "head") return node.childNodes;
+                      if (isYouTubeChannel && node.tagName === "body") {
+                          return node.childNodes.filter(
+                              (child) =>
+                                  defaultTreeAdapter.isElementNode(child) &&
+                                  child.tagName === "meta",
+                          );
+                      }
+                      return [];
+                  })
+                : [];
         const og = new Map<string, string>();
         let pageTitle = "";
 
-        for (const node of head && "childNodes" in head ? head.childNodes : []) {
+        for (const node of metadataNodes) {
             if (!defaultTreeAdapter.isElementNode(node)) continue;
 
             if (node.tagName === "meta") {
-                const key = node.attrs.find(({ name }) => name === "property")?.value.toLowerCase();
-                const value = node.attrs.find(({ name }) => name === "content")?.value.trim();
+                const key = node.attrs
+                    .find(({ name }) => name === "property")
+                    ?.value.toLowerCase();
+                const value = node.attrs
+                    .find(({ name }) => name === "content")
+                    ?.value.trim();
                 if (key && value && !og.has(key)) og.set(key, value);
             }
 
@@ -44,11 +74,16 @@ try {
             }
         }
 
-        title = pageTitle || og.get("og:title") || title;
+        title = isYouTubeChannel
+            ? og.get("og:title") ||
+              pageTitle.replace(/\s*- YouTube$/, "") ||
+              title
+            : pageTitle || og.get("og:title") || title;
         const imageUrl = og.get("og:image") || og.get("og:image:url");
         if (imageUrl) {
             const source = new URL(imageUrl, response.url || destination);
-            if (["http:", "https:"].includes(source.protocol)) image = source.href;
+            if (["http:", "https:"].includes(source.protocol))
+                image = source.href;
         }
     }
 } catch {
@@ -58,7 +93,9 @@ try {
 
 <a class="link-card" href={destination.href} target="_blank">
     {image && (
-        <div class="link-preview">
+        <div
+            class:list={["link-preview", { "channel-icon": isYouTubeChannel }]}
+        >
             <img src={image} alt="" loading="lazy" decoding="async" />
         </div>
     )}
@@ -66,7 +103,9 @@ try {
         <span class="title">{title}</span>
         <span class="hostname">{destination.hostname}</span>
     </div>
-    <span class="link-arrow" aria-hidden="true">↗</span>
+    <span class="link-arrow" aria-hidden="true">
+        ↗
+    </span>
 </a>
 
 <style>
@@ -83,10 +122,17 @@ try {
         border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
         /* border-inline-start: 4px solid var(--link-accent); */
         border-radius: 0.875rem;
-        background-color: color-mix(in srgb, var(--link-surface) 95%, var(--link-accent));
+        background-color: color-mix(
+            in srgb,
+            var(--link-surface) 95%,
+            var(--link-accent)
+        );
         color: var(--main-color-black);
         text-decoration: none;
-        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        transition:
+            background-color 0.2s ease,
+            border-color 0.2s ease,
+            color 0.2s ease;
     }
 
     .link-card + .link-card {
@@ -101,7 +147,11 @@ try {
 
     .link-card:is(:hover, :focus-visible) {
         border-color: var(--link-accent);
-        background-color: color-mix(in srgb, var(--link-surface) 89%, var(--link-accent));
+        background-color: color-mix(
+            in srgb,
+            var(--link-surface) 89%,
+            var(--link-accent)
+        );
     }
 
     .link-card:focus-visible {
@@ -122,6 +172,15 @@ try {
         object-fit: contain;
         object-position: center;
         border-radius: 0.5rem;
+    }
+
+    .link-preview.channel-icon {
+        width: min(25%, 4rem);
+        aspect-ratio: 1;
+    }
+
+    .channel-icon img {
+        border-radius: 50%;
     }
 
     .link-info {
